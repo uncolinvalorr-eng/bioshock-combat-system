@@ -36,6 +36,18 @@ function Module:ToggleSprint()
 	isSprintOn(not isSprintOn())
 end
 
+--[[
+	Takes stamina for a move. Takes nothing and returns false when there is too
+	little.
+]]
+function Module:TrySpend(amount: number): boolean
+	if stamina() < amount then
+		return false
+	end
+	stamina(stamina() - amount)
+	return true
+end
+
 local function isBlocked(): boolean
 	for _, check in blockers do
 		if check() then

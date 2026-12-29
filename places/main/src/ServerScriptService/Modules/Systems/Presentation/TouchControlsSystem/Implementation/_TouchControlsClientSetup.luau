@@ -1,5 +1,8 @@
 --!strict
 
+const DashClientService = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/DashSystem/SystemPackage/DashClientService"
+)
 const GunClientService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunClientService"
 )
@@ -52,6 +55,15 @@ function Module:Init()
 		IsOn = SprintClientService.IsSprintOn,
 		Pressed = function()
 			SprintClientService:ToggleSprint()
+		end,
+	})
+	TouchControlsClientService:AddButton({
+		Name = "Dash",
+		Text = "DASH",
+		Size = 60,
+		Center = Vector2.new(215, 130),
+		Pressed = function()
+			DashClientService:Dash()
 		end,
 	})
 end

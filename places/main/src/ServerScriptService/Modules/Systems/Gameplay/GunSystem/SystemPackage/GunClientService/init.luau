@@ -25,6 +25,10 @@ const REST = CFrame.new(0.62, 0.62, -0.35)
 -- Puts the notch between the rear sights on the middle of the screen.
 const AIM = CFrame.new(0, 0.965, -0.3)
 const MAX_HOLES = 30
+-- What a full lunge does to the view.
+const LUNGE_WIDEN = 6
+const LUNGE_ROLL = math.rad(2)
+const LUNGE_DROP = 0.2
 
 type Sounds = { Shot: Sound, Click: Sound }
 type Config = { Gun: GunTypes.GunStats, Sounds: Sounds }
@@ -44,6 +48,7 @@ local Module = {
 
 local config: Config? = nil
 local getBob: ((deltaTime: number) -> Vector3)? = nil
+local getLunge: (() -> (number, number))? = nil
 local shotSound: Sound
 local clickSound: Sound
 local effects: Folder
@@ -71,6 +76,14 @@ end
 ]]
 function Module:SetBob(newGetBob: (deltaTime: number) -> Vector3)
 	getBob = newGetBob
+end
+
+--[[
+	Lets a burst of movement widen and roll the view. The function runs once a
+	frame and returns the strength, 0 to 1, and the way to the right, -1 to 1.
+]]
+function Module:SetLunge(newGetLunge: () -> (number, number))
+	getLunge = newGetLunge
 end
 
 -- Tilts the view for a moment, as when the player is hurt.
@@ -227,8 +240,13 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			const now = os.clock()
 			Recoil.applyRecoil(recoil, camera, deltaTime)
 			jolt *= math.exp(-10 * deltaTime)
+			local lunge, lungeSide = 0, 0
 			if not GuiService.ReducedMotionEnabled then
-				camera.CFrame *= CFrame.Angles(0, 0, math.rad(3) * jolt)
+				if getLunge then
+					lunge, lungeSide = getLunge()
+				end
+				const roll = math.rad(3) * jolt - LUNGE_ROLL * lunge * lungeSide
+				camera.CFrame *= CFrame.Angles(0, 0, roll)
 			end
 			if isFiring and not reloadStart and now >= readyAt and humanoid.Health > 0 then
 				fire(now)
@@ -244,7 +262,7 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			aimAlpha += ((if isAiming and not reloadStart then 1 else 0) - aimAlpha) * (1 - math.exp(
 				-21 * deltaTime
 			))
-			camera.FieldOfView = 70 - 15 * aimAlpha
+			camera.FieldOfView = 70 - 15 * aimAlpha + LUNGE_WIDEN * lunge
 			const calm = 1 - aimAlpha * 2 / 3
 
 			local bob = Vector3.zero
@@ -275,7 +293,7 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			const kicked = CFrame.new(0, 0, 0.15 * kick)
 				* CFrame.Angles(math.rad(4) * kick * calm, 0, 0)
 			view.Pose(REST:Lerp(AIM, aimAlpha) * kicked * gunMove, magazine, hand)
-			const base = OFFSET * CFrame.new(bob)
+			const base = OFFSET * CFrame.new(bob - Vector3.yAxis * LUNGE_DROP * lunge)
 			view.Model:PivotTo(
 				look
 					* CFrame.Angles(sway.X * calm, sway.Y * calm, 0)
