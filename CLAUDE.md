@@ -97,6 +97,47 @@ the staging experience**, and publishing a GitHub release publishes them to prod
 UI is built with Vide (`ReplicatedStorage.Packages.Vide`). Read `docs/agents/ui-design.md` before
 designing or changing any player-facing UI: it holds the game's style and the design process.
 
+## Maps
+
+Read `docs/agents/maps.md` before building or decorating an area of the world.
+
+## 3D models
+
+Read `docs/agents/modeling.md` before making, fixing, or exporting a mesh.
+
+## Sculpting
+
+Read `docs/agents/sculpting.md` before sculpting a creature or other organic shape, or baking a normal map.
+
+## Characters and clothing
+
+Read `docs/agents/characters.md` before modeling, texturing, or rigging a character or its clothes.
+
+## Animation
+
+Read `docs/agents/animation.md` before animating a character or importing an animation.
+
+## Combat
+
+Read `docs/agents/combat.md` before making or changing an attack, a hit, or knockback.
+
+## Materials
+
+Read `docs/agents/materials.md` before texturing a mesh, adding a material, or following a tutorial
+made for another engine. It also explains graphics terms.
+
+## Lighting
+
+Read `docs/agents/lighting.md` before changing lighting, the sky, or post-processing effects.
+
+## Visual effects
+
+Read `docs/agents/vfx.md` before adding fire, smoke, fog, explosions, or any other particle effect.
+
+## Water
+
+Read `docs/agents/water.md` before adding water, puddles, a flooded area, or an underwater view.
+
 ## Studio MCP usage
 
 The Studio MCP server uses up the person's Claude usage quickly, so use it sparingly.
