@@ -6,6 +6,9 @@ const DashClientService = require(
 const GunClientService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunClientService"
 )
+const PowerClientService = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/PowerSystem/SystemPackage/PowerClientService"
+)
 const SprintClientService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/SprintSystem/SystemPackage/SprintClientService"
 )
@@ -64,6 +67,15 @@ function Module:Init()
 		Center = Vector2.new(215, 130),
 		Pressed = function()
 			DashClientService:Dash()
+		end,
+	})
+	TouchControlsClientService:AddButton({
+		Name = "Shock",
+		Text = "SHOCK",
+		Size = 60,
+		Center = Vector2.new(200, 204),
+		Pressed = function()
+			PowerClientService:Cast()
 		end,
 	})
 end

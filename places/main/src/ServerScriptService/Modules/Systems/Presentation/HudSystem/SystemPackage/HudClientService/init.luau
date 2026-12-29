@@ -19,6 +19,8 @@ const HURT_TIME = 0.7
 type HudConfig = {
 	Power: () -> number,
 	MaxPower: number,
+	Stamina: () -> number,
+	MaxStamina: number,
 	Ammo: () -> number,
 	Reserve: () -> number,
 	WeaponName: string,
@@ -176,6 +178,10 @@ local function mountAsync(props: HudConfig)
 			Power = props.Power,
 			MaxPower = function()
 				return props.MaxPower
+			end,
+			Stamina = props.Stamina,
+			MaxStamina = function()
+				return props.MaxStamina
 			end,
 			Ammo = props.Ammo,
 			Reserve = props.Reserve,

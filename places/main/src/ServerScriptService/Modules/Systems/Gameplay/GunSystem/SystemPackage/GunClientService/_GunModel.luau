@@ -4,6 +4,7 @@
 export type GunModel = {
 	Model: Model,
 	Muzzle: Attachment,
+	LeftHand: BasePart,
 	Pose: (gun: CFrame, magazine: CFrame, leftHand: Vector3) -> (),
 }
 
@@ -216,7 +217,7 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 	magazine.Parent = model
 	const magazineJoint = join(receiver, magazine, CFrame.identity)
 
-	local function addArm(name: string): Motor6D
+	local function addArm(name: string): (Motor6D, BasePart)
 		const arm =
 			newPart(name, Vector3.new(0.5, 0.5, ARM_LENGTH), Enum.Material.SmoothPlastic, sleeve)
 		arm.Parent = model
@@ -224,10 +225,10 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 			newPart(`{name}Hand`, Vector3.new(0.42, 0.42, 0.42), Enum.Material.SmoothPlastic, skin)
 		hand.Parent = model
 		join(arm, hand, CFrame.new(0, 0, -ARM_LENGTH / 2 - 0.1))
-		return join(root, arm, CFrame.identity)
+		return join(root, arm, CFrame.identity), hand
 	end
 	const rightArm = addArm("RightArm")
-	const leftArm = addArm("LeftArm")
+	const leftArm, leftHandPart = addArm("LeftArm")
 
 	const muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
@@ -256,6 +257,7 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 	return {
 		Model = model,
 		Muzzle = muzzle,
+		LeftHand = leftHandPart,
 		Pose = function(gun: CFrame, magazineOffset: CFrame, leftHand: Vector3)
 			place(gunJoint, gun)
 			place(magazineJoint, CFrame.new(0, -0.38, -0.15) * magazineOffset)

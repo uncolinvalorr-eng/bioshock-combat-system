@@ -35,6 +35,12 @@ const FLAT = Vector3.new(1, 0, 1)
 local Module = {}
 
 const rings: { [Player]: Ring.Ring? } = {}
+-- When each stunned enemy wakes up.
+const stunnedUntil: { [Instance]: number? } = {}
+
+local function isStunned(model: Model): boolean
+	return os.clock() < (stunnedUntil[model] or 0)
+end
 
 local function canSee(from: Vector3, character: Model, targetRoot: BasePart): boolean
 	const rayParams = RaycastParams.new()
@@ -126,11 +132,14 @@ local function attackAsync(
 	root.CFrame = CFrame.lookAlong(root.Position, aim)
 	model:SetAttribute("IsWinding", true)
 	task.wait(stats.Windup)
+	if isStunned(model) then
+		return
+	end
 	model:SetAttribute("IsWinding", nil)
 	-- The player saw the warning late, and their dodge arrives late too. Checking
 	-- without waiting for that hits players who are already out of the way.
 	task.wait(STRIKE_TIME + math.min(player:GetNetworkPing(), MAX_DELAY))
-	if humanoid.Health <= 0 then
+	if humanoid.Health <= 0 or isStunned(model) then
 		return
 	end
 	for _, character in Melee.findTargets(model, aim, stats.HitBox) do
@@ -177,6 +186,7 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 
 	humanoid.Died:Connect(function()
 		isDead = true
+		stunnedUntil[model] = nil
 		setTarget(nil)
 		task.wait(stats.RespawnTime)
 		model:Destroy()
@@ -240,6 +250,15 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 	task.spawn(function()
 		local side = 1
 		while not isDead do
+			if isStunned(model) then
+				setTarget(nil)
+				model:SetAttribute("State", "Stunned")
+				humanoid:MoveTo(root.Position)
+				-- It wakes up angry, not calm.
+				searchUntil = os.clock() + SEARCH_TIME
+				task.wait(0.1)
+				continue
+			end
 			const player, targetRoot = findVisiblePlayer(root.Position, stats.Sight)
 			setTarget(player)
 			if player and targetRoot then
@@ -281,9 +300,30 @@ end
 	on the part makes the enemy pace that many studs to each side.
 ]]
 function Module:RegisterSpawnTag(tag: string, stats: EnemyTypes.EnemyStats)
-	for _, instance in CollectionService:GetTagged(tag) do
+	local function onSpawnAdded(instance: Instance)
 		if instance:IsA("BasePart") then
 			task.spawn(spawnAsync, instance, stats)
+		end
+	end
+	CollectionService:GetInstanceAddedSignal(tag):Connect(onSpawnAdded)
+	for _, instance in CollectionService:GetTagged(tag) do
+		onSpawnAdded(instance)
+	end
+end
+
+--[[
+	Stops an enemy, and any swing it has started, for some seconds. Does nothing
+	to anyone who isn't an enemy. A shorter stun never cuts a longer one.
+]]
+function Module:Stun(model: Model, duration: number)
+	const humanoid = model:FindFirstChildOfClass("Humanoid")
+	if model:HasTag(ENEMY_TAG) and humanoid and humanoid.Health > 0 then
+		stunnedUntil[model] = math.max(stunnedUntil[model] or 0, os.clock() + duration)
+		model:SetAttribute("IsWinding", nil)
+		-- Its own loop may still be waiting on an attack, so this shows it now.
+		model:SetAttribute("State", "Stunned")
+		if humanoid.RootPart then
+			humanoid:MoveTo(humanoid.RootPart.Position)
 		end
 	end
 end

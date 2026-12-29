@@ -13,6 +13,8 @@ export type HudProps = {
 	MaxHealth: () -> number,
 	Power: () -> number,
 	MaxPower: () -> number,
+	Stamina: () -> number,
+	MaxStamina: () -> number,
 	Ammo: () -> number,
 	Reserve: () -> number,
 	WeaponName: () -> string,
@@ -41,6 +43,7 @@ export type BarProps = {
 	Maximum: () -> number,
 	Color: Color3,
 	Height: number,
+	HasNumber: boolean,
 	LayoutOrder: number,
 }
 
@@ -74,7 +77,7 @@ local function vitalBar(props: BarProps): Frame
 			BackgroundColor3 = props.Color,
 			ZIndex = 2,
 		}),
-		label({
+		props.HasNumber and label({
 			Name = "Value",
 			Size = UDim2.new(1, -16, 1, 0),
 			Position = UDim2.fromOffset(8, 0),
@@ -112,7 +115,7 @@ local function hud(props: HudProps): ScreenGui
 			Position = function()
 				return UDim2.new(0, MARGIN, getEdge(), getOffset())
 			end,
-			Size = UDim2.fromOffset(280, 58),
+			Size = UDim2.fromOffset(280, 72),
 			BackgroundTransparency = 1,
 			-- The maximum is 0 until the first character loads.
 			Visible = function()
@@ -126,6 +129,7 @@ local function hud(props: HudProps): ScreenGui
 				Maximum = props.MaxHealth,
 				Color = Color3.fromRGB(176, 42, 34),
 				Height = 28,
+				HasNumber = true,
 				LayoutOrder = 1,
 			}),
 			vitalBar({
@@ -134,7 +138,17 @@ local function hud(props: HudProps): ScreenGui
 				Maximum = props.MaxPower,
 				Color = Color3.fromRGB(38, 104, 150),
 				Height = 24,
+				HasNumber = true,
 				LayoutOrder = 2,
+			}),
+			vitalBar({
+				Name = "Stamina",
+				Current = props.Stamina,
+				Maximum = props.MaxStamina,
+				Color = Color3.fromRGB(190, 146, 78),
+				Height = 8,
+				HasNumber = false,
+				LayoutOrder = 3,
 			}),
 		}),
 		create("Frame")({
@@ -162,6 +176,10 @@ local function hud(props: HudProps): ScreenGui
 				Position = UDim2.fromOffset(0, 42),
 				Size = UDim2.new(1, 0, 0, 24),
 				Text = props.WeaponName,
+				-- The touch buttons need this space.
+				Visible = function()
+					return not props.IsTouch()
+				end,
 				TextSize = 21,
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),

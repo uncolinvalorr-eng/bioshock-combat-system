@@ -6,7 +6,7 @@ const RunService = game:GetService("RunService")
 const GunNetwork = require("./GunNetwork")
 const GunTypes = require("./GunTypes")
 const Ammo = require("@self/_Ammo")
-const ShotCheck = require("@self/_ShotCheck")
+const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
 
 type Config = {
 	Gun: GunTypes.GunStats,

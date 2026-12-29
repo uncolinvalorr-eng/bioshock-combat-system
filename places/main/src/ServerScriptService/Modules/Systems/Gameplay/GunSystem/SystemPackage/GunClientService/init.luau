@@ -29,6 +29,8 @@ const MAX_HOLES = 30
 const LUNGE_WIDEN = 6
 const LUNGE_ROLL = math.rad(2)
 const LUNGE_DROP = 0.2
+-- Where the left hand goes to cast, measured like REST.
+const RAISED_HAND = Vector3.new(-0.55, 0.85, -0.35)
 
 type Sounds = { Shot: Sound, Click: Sound }
 type Config = { Gun: GunTypes.GunStats, Sounds: Sounds }
@@ -49,6 +51,8 @@ local Module = {
 local config: Config? = nil
 local getBob: ((deltaTime: number) -> Vector3)? = nil
 local getLunge: (() -> (number, number))? = nil
+local getHandRaise: (() -> number)? = nil
+local leftHand: BasePart? = nil
 local shotSound: Sound
 local clickSound: Sound
 local effects: Folder
@@ -84,6 +88,30 @@ end
 ]]
 function Module:SetLunge(newGetLunge: () -> (number, number))
 	getLunge = newGetLunge
+end
+
+--[[
+	Lets something else take the left hand off the gun. The function runs once a
+	frame and returns how far the hand is raised, from 0 to 1.
+]]
+function Module:SetLeftHandRaise(newGetHandRaise: () -> number)
+	getHandRaise = newGetHandRaise
+end
+
+--[[
+	Returns where the left hand seems to be. The arms are small and close to the
+	eye, so this is the same place on screen at full size.
+]]
+function Module:GetLeftHandPosition(): Vector3?
+	if not leftHand then
+		return nil
+	end
+	const eye = workspace.CurrentCamera.CFrame.Position
+	return eye + (leftHand.Position - eye) / SCALE
+end
+
+function Module:IsReloading(): boolean
+	return reloadStart ~= nil
 end
 
 -- Tilts the view for a moment, as when the player is hurt.
@@ -163,6 +191,7 @@ local function start(character: Model, gun: GunTypes.GunStats)
 		else Color3.fromRGB(204, 160, 130)
 	const view = newGunModel(Color3.fromRGB(88, 82, 72), skin, SCALE)
 	view.Model.Parent = workspace.CurrentCamera
+	leftHand = view.LeftHand
 	const flash = MuzzleFlash.newMuzzleFlash(view.Muzzle, gun.Interval)
 	const recoil: Recoil.Recoil = { Position = Vector2.zero, Velocity = Vector2.zero }
 
@@ -292,7 +321,10 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			kick *= math.exp(-20 * deltaTime)
 			const kicked = CFrame.new(0, 0, 0.15 * kick)
 				* CFrame.Angles(math.rad(4) * kick * calm, 0, 0)
-			view.Pose(REST:Lerp(AIM, aimAlpha) * kicked * gunMove, magazine, hand)
+			const gunPose = REST:Lerp(AIM, aimAlpha) * kicked * gunMove
+			const raise = if getHandRaise then getHandRaise() else 0
+			hand = hand:Lerp(gunPose:PointToObjectSpace(RAISED_HAND), raise)
+			view.Pose(gunPose, magazine, hand)
 			const base = OFFSET * CFrame.new(bob - Vector3.yAxis * LUNGE_DROP * lunge)
 			view.Model:PivotTo(
 				look
@@ -343,6 +375,9 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			connection:Disconnect()
 		end
 		view.Model:Destroy()
+		if leftHand == view.LeftHand then
+			leftHand = nil
+		end
 		if reloadCurrent == reload then
 			reloadCurrent = nil
 		end

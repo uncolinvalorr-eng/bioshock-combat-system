@@ -26,6 +26,12 @@
         },
         "PlayerHurt": {
           "$className": "RemoteEvent"
+        },
+        "PowerCast": {
+          "$className": "RemoteEvent"
+        },
+        "PowerShown": {
+          "$className": "RemoteEvent"
         }
       }
     },

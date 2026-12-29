@@ -14,6 +14,12 @@ const GunClientService = require(
 const GunNetwork =
 	require("@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunNetwork")
 const HudClientService = require("../SystemPackage/HudClientService")
+const PowerClientService = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/PowerSystem/SystemPackage/PowerClientService"
+)
+const PowerNetwork = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/PowerSystem/SystemPackage/PowerNetwork"
+)
 const SprintClientService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/SprintSystem/SystemPackage/SprintClientService"
 )
@@ -22,9 +28,10 @@ local Module = {}
 
 function Module:Init()
 	HudClientService:Configure({
-		-- Stamina uses the power bar until the game has powers.
-		Power = SprintClientService.Stamina,
-		MaxPower = SprintClientService.MaxStamina,
+		Power = PowerClientService.Energy,
+		MaxPower = PowerNetwork.MaxEnergy,
+		Stamina = SprintClientService.Stamina,
+		MaxStamina = SprintClientService.MaxStamina,
 		Ammo = GunClientService.Ammo,
 		Reserve = GunClientService.Reserve,
 		WeaponName = GunCatalog.MachineGun.Name,
