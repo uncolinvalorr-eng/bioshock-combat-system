@@ -164,6 +164,18 @@ local function buildDrip(position: Vector3)
 	drip.Parent = anchorAt("Drip", CFrame.new(position))
 end
 
+-- Lights the flooded room from below, as if the water glows. It has no shadows, so
+-- it stays on phones.
+local function buildPoolLight()
+	local spot = roblox.Instance.new("SpotLight")
+	spot.Face = roblox.Enum.NormalId.Top
+	spot.Brightness = 3
+	spot.Range = 26
+	spot.Angle = 130
+	spot.Color = Color3.fromRGB(110, 210, 200)
+	spot.Parent = anchorAt("PoolLight", CFrame.new(0, -3.5, -40))
+end
+
 buildHall()
 for _, position in Hall.Lamps do
 	buildLamp(position)
@@ -173,6 +185,7 @@ for _, position in Hall.Lanterns do
 	pointLight(holder, 0.6, 12):AddTag("FullGraphicsOnly")
 end
 buildSeaLight()
+buildPoolLight()
 buildDrip(Vector3.new(-11.2, 13.5, -36))
 buildDrip(Vector3.new(-11.2, 13.5, -44))
 
