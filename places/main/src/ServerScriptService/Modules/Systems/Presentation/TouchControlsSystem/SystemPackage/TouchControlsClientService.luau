@@ -130,11 +130,23 @@ local function touchControls()
 	})
 end
 
+local function release(input: InputObject)
+	const onRelease = releases[input]
+	if onRelease then
+		releases[input] = nil
+		onRelease()
+	end
+end
+
 local function onCharacterAdded(character: Model)
 	isPlaying(true)
 	const humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	humanoid.Died:Once(function()
 		isPlaying(false)
+		-- The buttons hide now, even if a finger is still down.
+		for input in table.clone(releases) do
+			release(input)
+		end
 	end)
 end
 
@@ -145,13 +157,7 @@ function Module:Start()
 	end)
 
 	-- The finger may lift anywhere, not only over the button.
-	UserInputService.InputEnded:Connect(function(input: InputObject)
-		const release = releases[input]
-		if release then
-			releases[input] = nil
-			release()
-		end
-	end)
+	UserInputService.InputEnded:Connect(release)
 
 	player.CharacterAdded:Connect(onCharacterAdded)
 	if player.Character then

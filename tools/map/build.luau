@@ -43,8 +43,24 @@ local function buildHall()
 		part.Material = (roblox.Enum.Material :: any)[piece.Material]
 		part.Color = toColor(piece.Color)
 		part.Transparency = piece.Transparency or 0
+		if piece.Shape == "Cylinder" then
+			part.Shape = roblox.Enum.PartType.Cylinder
+		end
 		if piece.Material == "Metal" and piece.Color[1] == 140 then
 			part.Material = roblox.Enum.Material.Foil
+		end
+		if piece.Loose then
+			part.CanCollide = false
+		end
+		if piece.Stain then
+			part.CanQuery = false
+			part.CanTouch = false
+			part.CastShadow = false
+			local decal = roblox.Instance.new("Decal")
+			decal.Texture = "rbxasset://textures/particles/smoke_main.dds"
+			decal.Color3 = toColor(piece.Color)
+			decal.Face = (roblox.Enum.NormalId :: any)[piece.Stain]
+			decal.Parent = part
 		end
 		if piece.Name == "Puddle" then
 			part.CanCollide = false
@@ -151,6 +167,10 @@ end
 buildHall()
 for _, position in Hall.Lamps do
 	buildLamp(position)
+end
+for _, position in Hall.Lanterns do
+	local holder = anchorAt("LanternLight", CFrame.new(position))
+	pointLight(holder, 0.6, 12):AddTag("FullGraphicsOnly")
 end
 buildSeaLight()
 buildDrip(Vector3.new(-11.2, 13.5, -36))
