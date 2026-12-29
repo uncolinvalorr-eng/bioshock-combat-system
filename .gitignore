@@ -14,3 +14,7 @@ globalTypes*.d.luau
 *.rbxlx
 *.rbxl.lock
 *.rbxlx.lock
+
+# Built by art/weapons/build.py
+art/weapons/out/
+__pycache__/

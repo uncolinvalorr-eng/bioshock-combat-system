@@ -6,6 +6,39 @@
       "$className": "ReplicatedStorage",
       "Packages": {
         "$path": "../../roblox_packages"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Play": {
+          "$className": "RemoteEvent"
+        },
+        "GunShoot": {
+          "$className": "RemoteEvent"
+        },
+        "GunReload": {
+          "$className": "RemoteEvent"
+        },
+        "GunEquip": {
+          "$className": "RemoteEvent"
+        },
+        "GunGrenade": {
+          "$className": "RemoteEvent"
+        },
+        "GunAmmo": {
+          "$className": "RemoteEvent"
+        },
+        "GunHitConfirmed": {
+          "$className": "RemoteEvent"
+        },
+        "PlayerHurt": {
+          "$className": "RemoteEvent"
+        },
+        "PowerCast": {
+          "$className": "RemoteEvent"
+        },
+        "PowerShown": {
+          "$className": "RemoteEvent"
+        }
       }
     },
     "ServerScriptService": {
@@ -17,6 +50,89 @@
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$path": "src/StarterPlayer/StarterPlayerScripts"
+      },
+      "$properties": {
+        "CameraMode": "LockFirstPerson"
+      }
+    },
+    "Players": {
+      "$className": "Players",
+      "$properties": {
+        "CharacterAutoLoads": false,
+        "RespawnTime": 3
+      }
+    },
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Future",
+        "LightingStyle": "Realistic",
+        "PrioritizeLightingQuality": true,
+        "Brightness": 1,
+        "Ambient": [0.47, 0.5, 0.525],
+        "OutdoorAmbient": [0.47, 0.518, 0.54],
+        "EnvironmentDiffuseScale": 0.2,
+        "EnvironmentSpecularScale": 0.3,
+        "ShadowSoftness": 0.2,
+        "ClockTime": 0,
+        "GlobalShadows": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": {
+          "Density": 0.45,
+          "Offset": 0,
+          "Haze": 0,
+          "Glare": 0,
+          "Color": [
+            0.23529411764705882,
+            0.43137254901960786,
+            0.45098039215686275
+          ],
+          "Decay": [
+            0.0392156862745098,
+            0.13725490196078433,
+            0.17647058823529413
+          ]
+        }
+      },
+      "ColorCorrection": {
+        "$className": "ColorCorrectionEffect",
+        "$properties": {
+          "Contrast": 0.1,
+          "Saturation": -0.05,
+          "TintColor": [
+            1,
+            0.985,
+            0.95
+          ]
+        }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": {
+          "Intensity": 0.1,
+          "Size": 11,
+          "Threshold": 0.4
+        }
+      }
+    },
+    "SoundService": {
+      "$className": "SoundService",
+      "$properties": {
+        "AmbientReverb": "StoneCorridor"
+      },
+      "Effects": {
+        "$className": "SoundGroup",
+        "$properties": {
+          "Volume": 0.8
+        },
+        "Ambience": {
+          "$className": "SoundGroup",
+          "$properties": {
+            "Volume": 1
+          }
+        }
       }
     },
     "Workspace": {
@@ -25,7 +141,21 @@
         "SignalBehavior": "Deferred"
       },
       "$path": "src/Workspace",
-      "$ignoreUnknownInstances": true
+      "$ignoreUnknownInstances": true,
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "WaterColor": [
+            0.27450980392156865,
+            0.3764705882352941,
+            0.35294117647058826
+          ],
+          "WaterTransparency": 1,
+          "WaterReflectance": 0.3,
+          "WaterWaveSize": 0.05,
+          "WaterWaveSpeed": 4
+        }
+      }
     }
   }
 }
