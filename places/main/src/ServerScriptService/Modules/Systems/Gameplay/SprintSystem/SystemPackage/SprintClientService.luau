@@ -1,0 +1,73 @@
+--!strict
+
+const Players = game:GetService("Players")
+const RunService = game:GetService("RunService")
+const UserInputService = game:GetService("UserInputService")
+
+const Vide = require("@game/ReplicatedStorage/Packages/Vide")
+
+const WALK_SPEED = 16
+const SPRINT_SPEED = 22
+const MAX_STAMINA = 100
+-- Per second.
+const DRAIN = 25
+const REFILL = 15
+
+const stamina = Vide.source(MAX_STAMINA)
+
+local Module = {
+	Stamina = stamina,
+	MaxStamina = MAX_STAMINA,
+}
+
+local wantsSprint = false
+const blockers: { () -> boolean } = {}
+
+-- Sprinting stops while any registered function returns true.
+function Module:AddBlocker(isBlocked: () -> boolean)
+	table.insert(blockers, isBlocked)
+end
+
+local function isBlocked(): boolean
+	for _, check in blockers do
+		if check() then
+			return true
+		end
+	end
+	return false
+end
+
+local function step(deltaTime: number)
+	const character = Players.LocalPlayer.Character
+	const humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	const isSprinting = wantsSprint
+		and stamina() > 0
+		and humanoid.MoveDirection.Magnitude > 0.1
+		and not isBlocked()
+	humanoid.WalkSpeed = if isSprinting then SPRINT_SPEED else WALK_SPEED
+	const change = if isSprinting then -DRAIN else REFILL
+	stamina(math.clamp(stamina() + change * deltaTime, 0, MAX_STAMINA))
+end
+
+local function isSprintKey(input: InputObject): boolean
+	return input.KeyCode == Enum.KeyCode.LeftShift or input.KeyCode == Enum.KeyCode.ButtonL3
+end
+
+function Module:Start()
+	UserInputService.InputBegan:Connect(function(input: InputObject, isHandled: boolean)
+		if isSprintKey(input) and not isHandled then
+			wantsSprint = true
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input: InputObject)
+		if isSprintKey(input) then
+			wantsSprint = false
+		end
+	end)
+	RunService.PreSimulation:Connect(step)
+end
+
+return Module

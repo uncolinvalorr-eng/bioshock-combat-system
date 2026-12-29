@@ -86,6 +86,10 @@ the staging experience**, and publishing a GitHub release publishes them to prod
   module. Check that `rojo serve` is still running after those changes, and restart it if not.
 - Write `IconTint` in a `.meta.json` with its type, `"IconTint": { "Color3": [1, 0, 0] }`. Every
   Rojo version accepts that form; 7.6.1 rejects the short one.
+- The hall is data in `tools/map/hall.luau`. After changing it, run `lune run tools/map/check`, which fails on faces that would
+  flicker, then `lune run tools/map/build`, which writes `places/main/src/Workspace/Map.rbxm`. Don't edit that file in Studio.
+- The map marks things by tag: `EnemySpawn`, `WaterVolume` (filled with terrain water when the game starts), `AmbienceZone`, and
+  `MenuFocus`. Remotes and sound groups are in the project file.
 - `Workspace` sets `$ignoreUnknownInstances`, so Rojo syncs `src/Workspace` but leaves anything
   else in the place's Workspace alone. Things built in Studio stay out of Git until they're saved
   as files.
