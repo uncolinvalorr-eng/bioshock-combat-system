@@ -23,7 +23,7 @@ mouse (phones and tablets), **Full** for everything else.
 
 | Tag | On Phone | Put it on |
 |---|---|---|
-| `FullGraphicsOnly` | Hidden or turned off | Second lights in a lamp, window fill spots, beams, lamp glow, dust, fake-shadow decals, `DepthOfFieldEffect`, `SunRaysEffect` |
+| `FullGraphicsOnly` | Hidden or turned off | Short extra lights in a lamp, window fill spots, beams, lamp glow, dust, fake-shadow decals, `DepthOfFieldEffect`, `SunRaysEffect` |
 | `FullGraphicsShadows` | Stays, casts no shadow | Lights whose shadow is only for looks, small props |
 
 Tag the light, beam, emitter, decal, part, or effect itself, not the folder or model around it. Leave it
@@ -31,7 +31,7 @@ switched on in Studio, and don't switch a tagged object from another script: the
 
 | | Phone | Full (PC and console) |
 |---|---|---|
-| Lights per lamp | One | Two or three layered |
+| Lights per lamp | One, plus a long weak one where the room needs it | Two or three layered |
 | Shadows from local lights | None, or one key `SpotLight` per room | The main light of each lamp, plus several window spots |
 | Beams, glow, dust | One or two that matter to the mood | Wherever the look needs them |
 | Fake shadows | Room corners only | Corners, furniture, and pictures |
@@ -150,8 +150,8 @@ Realistic.
 - **Fake bounced light.** Roblox doesn't bounce light, so put a weak, wide `PointLight` with no
   shadows in a corner near a real lamp or window, never where no light could come from.
 - **Walls that leak light** are too thin. Make them thicker.
-- **Layer freely on Full, once on Phone.** Tag each lamp's second and third light `FullGraphicsOnly`,
-  and make sure the room still reads with only the first.
+- **Layer freely on Full, sparingly on Phone.** Keep the main light and the one that reaches farthest on both presets. Tag the
+  short and decorative ones `FullGraphicsOnly`, and make sure enemies are still visible without them.
 
 ### Daylit rooms
 
@@ -180,13 +180,18 @@ here).
 ### Corridor lamp in exact numbers (ours)
 
 The tutorials showed these setups without reading out every number. These are our starting points, for a ceiling
-12 studs high. Not tested yet.
+12 studs high. Tried in Studio on 2026-12-29 with the bulb 12 studs up under a 16-stud ceiling: moody, and still readable.
+
+- **Keep the long `PointLight` on Phone.** Tagging it `FullGraphicsOnly` made Phone far too dark to see enemies, so the short one
+  has the tag now. Seen in Studio after the swap: on Phone, enemies 20 to 60 studs away are readable.
+- Material colors under about 40 go pure black in this light. Keep dark trim near 60.
+- `CorrodedMetal` stays bright orange whatever `Color` it has. Use another material or a texture for dull rust.
 
 | Object | Values |
 |---|---|
 | Bulb part | `Material` Neon, `Color` 255, 236, 200, `CastShadow` off |
-| `PointLight`, short | `Brightness` 0.8, `Range` 10, `Shadows` off |
-| `PointLight`, long, tag `FullGraphicsOnly` | `Brightness` 0.4, `Range` 22, `Shadows` off |
+| `PointLight`, short, tag `FullGraphicsOnly` | `Brightness` 0.8, `Range` 10, `Shadows` off |
+| `PointLight`, long, on both presets | `Brightness` 0.4, `Range` 22, `Shadows` off |
 | `SpotLight`, main | `Brightness` 2, `Range` 14, `Angle` 90, `Face` Bottom, `Shadows` on |
 | Fill for bounced light, tag `FullGraphicsOnly` | `PointLight`, `Brightness` 0.25, `Range` 30, `Shadows` off |
 | All lamp lights | `Color` 255, 244, 224. Fire: 255, 140, 60 |
@@ -303,7 +308,9 @@ Found in a test in Studio (December 2026):
   notice about a sunset lighting feature on every play. The likely cause is Roblox's retired
   Compatibility lighting.
 - Game scripts can't set `LightingStyle`: it errors. Set it in the project file or in Studio.
-- Lamps took several seconds to show after pressing Play. Wait before judging or changing brightness.
+- **Wait 15 seconds after pressing Play** before judging, changing, or taking a screenshot of the lighting. For about the first 10
+  seconds our hall (`Realistic`) was black or half lit, with only `Neon` showing. We saw it in two runs in Studio on
+  2026-12-29. The cause is unknown, and we haven't checked the Roblox app.
 
 Don't insert free models or plugins from the Creator Store without asking the person. Check any free
 model for scripts before keeping it.

@@ -25,6 +25,9 @@ Size everything to an avatar.
 
 ## Sizes in studs
 
+**The game is first person.** The eye is about 4.5 studs up, and players look at walls and props from 1 to 3 studs away.
+Judge every room from that height in Studio, not from a high camera, and give the closest surfaces the most detail.
+
 Roblox's defaults for a player: walks 16 studs a second and jumps 7.2 studs high. A classic avatar is about 5 studs
 tall. The rest are our starting points, so check them with an avatar in Studio:
 

@@ -45,6 +45,9 @@ one before, so fix a weak model or material before trying to hide it with lighti
 The built-in Fabric material is too coarse for clothes on a character. Use SmoothPlastic or a
 `SurfaceAppearance` there, and keep Fabric for banners and carpets.
 
+**Brass on plain parts (ours, tested 2026-12-29):** `Foil` with `Color` 140, 114, 74 looked better than `Metal`, which came out as
+flat mustard. Both still look plain without a texture, so use a `SurfaceAppearance` on brass the player sees up close.
+
 Don't cover walls with `Texture` or `Decal` instances. They batch poorly and add draw calls.
 
 ## Rules

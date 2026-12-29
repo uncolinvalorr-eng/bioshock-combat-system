@@ -13,6 +13,10 @@ creators reported, so test it in Studio before building many characters on it.
 - **Rig: decided, R15.** The person ruled out R6 because it doesn't give enough freedom for animation. R15
   bends at the elbows, knees, wrists, ankles, and waist. Build everything for R15. Notes about R6 below
   are only background from the tutorials.
+- **Camera: decided, first person.** Players see their own arms up close and other people in full. Sleeves and gloves
+  need a version for the first-person arms. See `first-person.md`.
+- **Joints:** R15 players now use `AnimationConstraint` instead of `Motor6D`, and accessories use
+  `AccessoryRigidConstraint` instead of `AccessoryWeld`. Code from older tutorials won't find the old ones.
 - **How clothes attach.** Three ways: modeled into the character, rigid pieces welded to limbs (the
   usual way on R6), or layered clothing that stretches over any R15 body.
 - **How close players get.** A playable character needs detail all over. A small distant unit needs
