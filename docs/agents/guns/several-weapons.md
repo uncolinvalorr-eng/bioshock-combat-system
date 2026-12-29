@@ -35,6 +35,8 @@ These are first guesses, not balanced numbers.
 5. **A blast needs a clear line** to each target. Damage falls to 25% at its edge, and each target is hurt once.
 6. **`Sight` in the catalog** is the point on the weapon, in studs right and up from its origin, that moves to the middle of
    the screen when aiming. Set it to the top of the front sight.
+7. **Preload every weapon model at the start** with `ContentProvider:PreloadAsync`, in a `task.spawn`. Without it the wrench was gray
+   for a moment the first time it came out.
 
 ## Checking it
 

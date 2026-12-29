@@ -1,6 +1,6 @@
 --!strict
 -- Throws out the left arm of a caster's R15 body, which is what other players
--- see. It starts as the bolt leaves.
+-- see. It starts as the power leaves the hand.
 
 const RunService = game:GetService("RunService")
 

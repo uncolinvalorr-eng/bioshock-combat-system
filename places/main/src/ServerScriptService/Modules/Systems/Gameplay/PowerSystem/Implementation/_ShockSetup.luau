@@ -12,6 +12,7 @@ const PowerCatalog = require("./PowerCatalog")
 const PowerServerService = require("../SystemPackage/PowerServerService")
 const PowerTypes = require("../SystemPackage/PowerTypes")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
+const isInWater = require("@game/ServerScriptService/Modules/Utilities/isInWater")
 
 const DAMAGE = 10
 const STUN_TIME = 2
@@ -19,24 +20,8 @@ const STUN_TIME = 2
 const WATER_REACH = 20
 const WATER_DAMAGE = 20
 const CASTER_WATER_DAMAGE = 10
--- From the root part down to the feet.
-const FEET = Vector3.new(0, -2.8, 0)
 
 local Module = {}
-
-local function isInWater(root: BasePart): boolean
-	const feet = root.Position + FEET
-	for _, water in CollectionService:GetTagged("WaterVolume") do
-		if water:IsA("BasePart") then
-			const offset = water.CFrame:PointToObjectSpace(feet):Abs()
-			const half = water.Size / 2
-			if offset.X < half.X and offset.Y < half.Y and offset.Z < half.Z then
-				return true
-			end
-		end
-	end
-	return false
-end
 
 -- Hurts everyone in the water near a point. Returns where they are.
 local function shockWater(player: Player, point: Vector3, already: Humanoid?): { Vector3 }

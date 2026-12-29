@@ -4,7 +4,7 @@ Part of `first-person.md`. Read that first for what applies to every part.
 
 How a casting hand sits, idles, and throws. The person chose one video as the style reference: "All Plasmids and
 Vigors of Bioshock (2007 - 2014)" (`FM-mm5SZQX8`). Use its timing and shape of movement. Don't copy its art, sounds,
-icons, or text. **Only the electric power is built.** The rest are here for later, so don't add them unasked.
+icons, or text. **Only the electric and fire powers are built.** The rest are here for later, so don't add them unasked.
 
 ## How far to trust the numbers
 
@@ -100,6 +100,36 @@ video asks for. Positions are measured like the gun's `REST`. Everything in this
 After a cast, keep the hand at idle for 2.5 s, then put it back on the gun in 0.3 s. Aiming and reloading put it back
 at once, because the gun needs it.
 
+## The fire power in detail
+
+Seen at 10 to 12 frames a second in the video:
+
+- **Game 1.** The hand turns palm up, a flame grows round it for about 0.7 s (158.3), the fingers snap, and it goes out
+  as the target catches (159.3). The hand stays out for about 1 s, cracked and glowing.
+- **Game 2.** The hand cups a flame at about (0.2, 0.75). It closes and the flame dims for about 0.4 s, then snaps up
+  and flares. It holds for 0.4 s, sinks off the screen, and is back with a new flame about 0.5 s later.
+
+Ours follows game 2, sped up. Seen in Studio. `_IncinerateHand.luau` holds the poses and `_HandFire.luau` the flame.
+
+| Seconds | Hand | Flame, 1 is idle |
+|---|---|---|
+| 0 | Idle: hand (-1.2, 0.65, -0.8), elbow (0, -1, -0.3), so the arm stands up like a torch | 1 |
+| 0.18 | Drawn in: (-1.12, 0.42, -0.35), elbow (0.5, -0.3, 1) | 0.35 |
+| 0.28 | Snapped out: (-1.02, 0.74, -1.02), elbow (-0.9, -0.8, 0.2) | Rising to 1.5 |
+| 0.3 | The fire leaves | 0 |
+| 0.65 | Still held out | 0 |
+| 0.88 | Below the screen: (-1.2, -0.3, -0.3) | 0 |
+| 1 to 1.3 | Coming back, idle at 1.25 | 0 to 1 |
+
+- **The snap is the elbow** swinging from one side to the other in 0.1 s, which rolls the whole arm. Rolling only the
+  hand block would open a gap at the wrist.
+- **The flame** sits 0.12 hand widths past the fingers. Set its attachment's `WorldCFrame` to a position with no
+  rotation every frame, so fire rises however the hand is turned. All layers use `LockedToPart`.
+- **Embers:** 8 jagged lines of 3 `Beam`s on the hand only, rgb(255, 96, 24), `Brightness` 1.6, `LightEmission` 0, kept
+  0.012 off the skin. With `LightEmission` 0.6 and `Brightness` 3 they turned white on a pale hand. Lines that ran on to
+  the forearm floated off it when the wrist bent.
+- Too little energy: flame and embers at 0.3.
+
 ## Doing it with a block for a hand
 
 Our arm is the player's own R15 arm: upper arm, forearm, and one hand block with no fingers. Wrist bends over about 20 degrees
@@ -167,13 +197,13 @@ hand sits farther from the edge on a wider screen and nearer on a narrower one.
 
 ## Every power in the video
 
-All rows except the electric one are **reference only, not built**. Hand looks and motions are from frames. Times are
+All rows except electric and fire are **reference only, not built**. Hand looks and motions are from frames. Times are
 about ±0.25 s unless the table above gives them.
 
 | Power (game) | Idle | Cast motion | On the hand | In the world | What it does |
 |---|---|---|---|---|---|
 | **Electric: built** (all three) | Claw, palm right | Dip, snap forward, hold | Blue veins and arcs. Crystals in Infinite | Jagged bolt, arcs on target and water | Stuns, stops machines, shocks water. Infinite can set it as a trap |
-| Fire, Incinerate (1, 2). Reference only, not built | Cupped, glowing fingertips. Small flame in game 2 | Like a finger snap (157.75 to 158.5). Palm push in game 2 (190.1) | Cracked, ember-red skin, flame round the hand | Target or oil catches fire. Held: a jet of flame | Burns, lights oil, melts ice |
+| **Fire, Incinerate: built** (1, 2) | Cupped, glowing fingertips. Small flame in game 2 | Like a finger snap (157.75 to 158.5). Palm push in game 2 (190.1) | Cracked, ember-red skin, flame round the hand | Target or oil catches fire. Held: a jet of flame | Burns, lights oil, melts ice |
 | Fire grenade, Devil's Kiss (Infinite). Reference only, not built | On the gun | Overhand throw, 0.4 s (227.1 to 227.5) | Embers | Ball that bursts on landing | Burning blast. Held: a trap |
 | Ice, Winter Blast (1, 2), and Infinite's version. Reference only, not built | Closed fist, low | Fist pulls in, opens toward the target (294.25 to 294.5), open to about 295.0 | Frosted skin, ice spikes | Burst of ice. Held: a jet. Infinite can set a trap | Freezes enemies so they shatter, and freezes water |
 | Push, Sonic Boom (1). Reference only, not built | Relaxed, fingers forward, no glow | Flat push (404.5 to 404.75), low until 405.5 | None | Ripple in the air | Throws enemies and objects back |

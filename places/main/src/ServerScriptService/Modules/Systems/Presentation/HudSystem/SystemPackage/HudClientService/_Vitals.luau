@@ -13,6 +13,7 @@ export type HudProps = {
 	MaxHealth: () -> number,
 	Power: () -> number,
 	MaxPower: () -> number,
+	PowerName: () -> string,
 	Stamina: () -> number,
 	MaxStamina: () -> number,
 	Ammo: () -> number,
@@ -45,6 +46,8 @@ export type BarProps = {
 	Color: Color3,
 	Height: number,
 	HasNumber: boolean,
+	-- Written at the right end of the bar.
+	Caption: (() -> string)?,
 	LayoutOrder: number,
 }
 
@@ -89,6 +92,15 @@ local function vitalBar(props: BarProps): Frame
 			end,
 			TextSize = 21,
 			TextXAlignment = Enum.TextXAlignment.Left,
+			ZIndex = 3,
+		}),
+		props.Caption and label({
+			Name = "Caption",
+			Size = UDim2.new(1, -16, 1, 0),
+			Position = UDim2.fromOffset(8, 0),
+			Text = props.Caption,
+			TextSize = 18,
+			TextXAlignment = Enum.TextXAlignment.Right,
 			ZIndex = 3,
 		}),
 	})
@@ -140,6 +152,7 @@ local function hud(props: HudProps): ScreenGui
 				Color = Color3.fromRGB(38, 104, 150),
 				Height = 24,
 				HasNumber = true,
+				Caption = props.PowerName,
 				LayoutOrder = 2,
 			}),
 			vitalBar({

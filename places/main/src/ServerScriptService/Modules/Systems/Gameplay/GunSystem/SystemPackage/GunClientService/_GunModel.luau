@@ -222,7 +222,11 @@ return function(character: Model, skin: Color3, scale: number): GunModel
 		return {
 			Muzzle = if muzzle and muzzle:IsA("Attachment") then muzzle else nil,
 			Spray = spray,
-			Points = { LeftHand = if left then left + offset else nil, Pivots = pivots },
+			Points = {
+				RightHand = RIGHT_HAND,
+				LeftHand = if left then left + offset else nil,
+				Pivots = pivots,
+			},
 			Offset = offset,
 		}
 	end
@@ -253,7 +257,7 @@ return function(character: Model, skin: Color3, scale: number): GunModel
 				bowString.Joint.C1 = CFrame.new(0, 0, -length / 2)
 			end
 			rightArm.Pose({
-				Shoulder = RIGHT_SHOULDER,
+				Shoulder = pose.RightShoulder or RIGHT_SHOULDER,
 				Hand = gun * RIGHT_HAND,
 				Elbow = RIGHT_ELBOW,
 				Wrist = CFrame.identity,

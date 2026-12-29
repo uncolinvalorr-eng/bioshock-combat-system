@@ -4,7 +4,7 @@ Part of `combat.md`. Read that first for what applies to every part.
 
 How to build a set of powers on one structure, so that a new power is one row of numbers and one function. From ArTheDev's "The Ability System Tutorial You Actually Need" (October 2026). We
 keep its layout and replace its server side, which a cheater can take over. The shock power runs in Studio (one player, December 2026), and
-[what we measured](#what-we-measured) is below. Fire and Push are not built.
+[what we measured](#what-we-measured) is below. Fire runs too (`_IncinerateSetup.luau`). Push is not built.
 
 ## What the video builds
 
@@ -50,22 +50,27 @@ A cheater can skip the wind-up, but the cooldown and the energy still limit them
 
 ## Starting numbers (ours)
 
-Only Shock is tested.
+Shock and Fire are tested by one player in Studio. Push is not.
 
 | | Shock | Fire | Push |
 |---|---|---|---|
 | Energy, out of 100 | 20 | 25 | 15 |
 | Cooldown, seconds | 1 | 1.5 | 2 |
-| Wind-up, seconds | 0.15 | 0.2 | 0.15 |
+| Wind-up, seconds | 0.15 | 0.3 | 0.15 |
 | Range, studs | 60 | 40 | 15 |
-| Damage | 10, or 20 to anyone standing in water | 5 a second for 4 seconds | 5 |
-| Other effect | Stun for 2 seconds | Lights oil | 60 studs a second, for 0.2 seconds |
-| Look | `vfx/lightning.md` | `vfx/small-fire.md` at scale 0.3 in the hand | `vfx/bursts.md` |
+| Damage | 10, or 20 to anyone standing in water | 5 a second for 4 seconds, as 2.5 every 0.5 | 5 |
+| Other effect | Stun for 2 seconds | Leaves a fire on the floor for 4 seconds. Lighting oil is not built | 60 studs a second, for 0.2 seconds |
+| Look | `vfx/lightning.md` | `vfx/small-fire.md`, scale 0.8 on a body and 1 on the floor | `vfx/bursts.md` |
 
 - Wait at least 0.4 seconds between any two abilities. That also keeps the lightning inside its flashing limit.
 - **Energy refills slowly, at 4 a second**, so a Shock takes 5 seconds to earn. The person chose this for the test and
   the foundation. How energy comes back in the finished game is left for later, so don't ask about it again.
 - How the hand moves for a power is in `first-person/plasmid-hands.md`.
+- **More fire never burns faster.** A second hit moves the end of the burn to 4 seconds from now. Water puts it out.
+- **Floor fire** lights any enemy within 3 studs across and 5 up. It only starts on a surface with `Normal.Y` over 0.7.
+- **Drawing a burn:** the server adds the `SmallFire` tag to the root part, and each client draws it. The flames start
+  inside the torso, so give the part a `Front` attribute of 1.5 (added to `ZOffset`), or the body hides them.
+- **Switching powers** is X, D-pad up, or the POWER touch button. It is refused during a cast.
 - A boss is stunned for a quarter of the time, and not again for 5 seconds.
 
 ## Code for the rules (server)

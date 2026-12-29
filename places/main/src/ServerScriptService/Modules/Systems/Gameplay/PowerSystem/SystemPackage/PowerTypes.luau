@@ -7,6 +7,11 @@
 export type ArmPose = { Shoulder: Vector3, Hand: Vector3, Elbow: Vector3, Wrist: CFrame }
 
 export type PowerStats = {
+	-- What the HUD and the smaller touch button call it.
+	Title: string,
+	ShortTitle: string,
+	-- Its place in the order the player switches through.
+	Slot: number,
 	Energy: number,
 	-- Seconds between casts.
 	Cooldown: number,

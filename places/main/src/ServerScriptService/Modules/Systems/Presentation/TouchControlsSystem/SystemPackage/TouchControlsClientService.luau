@@ -23,7 +23,7 @@ const LARGE_LIFT = 56
 
 type ButtonProps = {
 	Name: string,
-	Text: string,
+	Text: string | () -> string,
 	Size: number,
 	-- From the bottom right corner, left and up.
 	Center: Vector2,
