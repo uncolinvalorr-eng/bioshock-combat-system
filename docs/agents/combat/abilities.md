@@ -3,7 +3,8 @@
 Part of `combat.md`. Read that first for what applies to every part.
 
 How to build a set of powers on one structure, so that a new power is one row of numbers and one function. From ArTheDev's "The Ability System Tutorial You Actually Need" (October 2026). We
-keep its layout and replace its server side, which a cheater can take over. The rules code below passed checks outside Roblox. Nothing here has run in Studio.
+keep its layout and replace its server side, which a cheater can take over. The shock power runs in Studio (one player, December 2026), and
+[what we measured](#what-we-measured) is below. Fire and Push are not built.
 
 ## What the video builds
 
@@ -47,7 +48,9 @@ press. The caster is locked for 6 seconds. That suits a slow anime attack, and i
 
 A cheater can skip the wind-up, but the cooldown and the energy still limit them. For a wind-up over 0.3 seconds, send one message at the press too, so that other players see it coming.
 
-## Starting numbers (ours, untested)
+## Starting numbers (ours)
+
+Only Shock is tested.
 
 | | Shock | Fire | Push |
 |---|---|---|---|
@@ -55,12 +58,13 @@ A cheater can skip the wind-up, but the cooldown and the energy still limit them
 | Cooldown, seconds | 1 | 1.5 | 2 |
 | Wind-up, seconds | 0.15 | 0.2 | 0.15 |
 | Range, studs | 60 | 40 | 15 |
-| Damage | 10 | 5 a second for 4 seconds | 5 |
+| Damage | 10, or 20 to anyone standing in water | 5 a second for 4 seconds | 5 |
 | Other effect | Stun for 2 seconds | Lights oil | 60 studs a second, for 0.2 seconds |
 | Look | `vfx/lightning.md` | `vfx/small-fire.md` at scale 0.3 in the hand | `vfx/bursts.md` |
 
 - Wait at least 0.4 seconds between any two abilities. That also keeps the lightning inside its flashing limit.
-- Energy comes from pickups of 25, and doesn't refill by itself. It makes the player search rooms and choose. Ask the person, since this decides how the whole game plays.
+- **Open question for the person: how energy comes back.** The test build refills 4 a second, so a Shock takes 5 seconds to earn. The other choice is no refill and pickups of 25 (ours, untested), which makes
+  players search rooms. It decides how the whole game plays, so don't settle it without them.
 - A boss is stunned for a quarter of the time, and not again for 5 seconds.
 
 ## Code for the rules (server)
@@ -128,6 +132,35 @@ end
 - **For the HUD:** set the energy as an attribute on the `Player`, and each cooldown's end as a `workspace:GetServerTimeNow()` time. Clients read them, and the server never reads them back.
 - **Stun:** store `stunnedUntil` for each character. A new stun sets it to `math.max(stunnedUntil, now + duration)`, so a short one never shortens a long one.
 
+## Stun
+
+- 2 seconds of stun cancels a swing in its wind-up, and no damage lands. The enemy acts again after 2.0 to 2.1 seconds (measured).
+- **Set the enemy's `State` to `Stunned` inside the stun function itself.** Left to the enemy's own loop, it showed 0.7 to 0.9 seconds late, because the loop was still waiting on the attack. In the same function, end the
+  wind-up and stop its walk with `MoveTo` to where it stands.
+- To make it shake while stunned, use `first-person/joints-by-code.md`.
+
+## Shock and water
+
+- **A bolt that lands on water hits everyone standing in it within 20 studs, for 20 damage.** In the test build, the caster takes 10 if they stand in it too.
+- The server's own raycast for the bolt needs `RaycastParams.IgnoreWater = false`, so it stops at the surface. Bullets keep `true`.
+- **A direct hit on someone in water must also do 20,** not the dry 10, or the target takes less than the enemies next to it. Measured: 20 to the wet target, 20 to a wet enemy near it, and 10 to a dry target.
+
+## On a phone
+
+The SHOCK button is 60 px, with its center 200 px left of and 204 px up from the bottom-right corner. There it overlapped the weapon name, so the weapon name is hidden on touch screens.
+
+## What we measured
+
+| Test | Result |
+|---|---|
+| Hold the button with 100 energy | 5 casts, 1.0 second apart |
+| Send 10 requests at once | 1 accepted |
+| Send an unknown name, nil, a number, a table, or an aim that is NaN or zero | None accepted, no energy spent |
+| Send a bad origin and a fake target | It counts as a cast, but only reaches the wall |
+| Die during the wind-up | No cast is sent |
+| Respawn | Energy stays as it was |
+| Cast with a spawn `ForceField` | The `ForceField` is removed, so nobody attacks while protected |
+
 ## Three kinds of hit
 
 | Kind | How the server finds targets |
@@ -141,7 +174,7 @@ For a flying one, send clients the start, direction, and speed once. Each client
 
 ## Check it worked
 
-- Press as fast as you can for 10 seconds with 100 energy. Shock fires 5 times, about 1 second apart, then stops.
+- Press as fast as you can for 10 seconds with 100 energy. Shock fires 5 times, about 1 second apart. With a refill of 4 a second, the next one comes when energy is back to 20.
 - Swap powers as fast as you can. Casts are at least 0.4 seconds apart, less the 0.05 margin.
 - From the client, send a name that doesn't exist, a number, a power the player doesn't own, and another player as an extra argument. Nothing happens, and the server shows no errors.
 - Die during a cooldown. It's still running after the respawn.

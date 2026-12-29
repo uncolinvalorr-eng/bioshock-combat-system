@@ -19,6 +19,7 @@ Read only the ones the task needs.
 |---|---|
 | `first-person/view-model.md` | Building or moving the arms and weapon the player sees |
 | `first-person/reload-animation.md` | Animating a reload |
+| `first-person/joints-by-code.md` | Writing `Transform` on a character or enemy: a raised arm, a shake, a head that follows the aim |
 
 ## What a view model is
 
@@ -43,7 +44,8 @@ with no way to opt out. This broke most older first-person, gun, and ragdoll scr
 | Set the pose on the server so others see it | Send only the aim direction, and pose the joints on each client |
 | Turn an arm toward a point by hand | `IKControl` |
 
-- `Transform` is reset every frame, so keep your own numbers elsewhere.
+- An animation resets `Transform` every frame, but **a joint with no animation on it keeps your last value, so turns add up**. Use
+  `turnJoint` in `first-person/joints-by-code.md`.
 - Skip the frame while `animator.EvaluationThrottled` is true.
 - Roblox's newest post uses `RunService:BindToSimulation` for this. It needs `Workspace.UseFixedSimulation`, which we
   don't have on, so use `PreSimulation`.
