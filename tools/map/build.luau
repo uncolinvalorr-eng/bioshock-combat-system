@@ -9,7 +9,6 @@ local Hall = require("./hall")
 
 local CFrame = roblox.CFrame
 local Color3 = roblox.Color3
-local ColorSequence = roblox.ColorSequence
 local NumberRange = roblox.NumberRange
 local NumberSequence = roblox.NumberSequence
 local Vector2 = roblox.Vector2
@@ -17,7 +16,9 @@ local Vector3 = roblox.Vector3
 
 local OUTPUT = "places/main/src/Workspace/Map.rbxm"
 local LAMP_COLOR = Color3.fromRGB(255, 244, 224)
-local WATER = { Position = Vector3.new(0, -2, -40), Size = Vector3.new(24, 4, 16) }
+-- Reaches 4 studs into the walls and floor around the pit. Terrain water slopes
+-- down at its edges, and this hides the slope.
+local WATER = { Position = Vector3.new(0, -2, -40), Size = Vector3.new(32, 4, 24) }
 -- Farther from the spawn point than an enemy can see (26 studs), so nobody is
 -- attacked on arrival.
 local ENEMY_SPAWNS = {
@@ -148,22 +149,6 @@ local function buildSeaLight()
 	end
 end
 
-local function buildDrip(position: Vector3)
-	local drip = roblox.Instance.new("ParticleEmitter")
-	drip.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	drip.Color = ColorSequence.new(Color3.fromRGB(170, 190, 190))
-	drip.Size = NumberSequence.new(0.08)
-	drip.Squash = NumberSequence.new(1.5)
-	drip.Transparency = NumberSequence.new(0.3)
-	drip.Rate = 1.5
-	drip.Speed = NumberRange.new(0)
-	drip.Acceleration = Vector3.new(0, -40, 0)
-	-- Falls 13.5 studs, down to the water.
-	drip.Lifetime = NumberRange.new(math.sqrt(2 * 13.5 / 40))
-	drip.LightInfluence = 1
-	drip.Parent = anchorAt("Drip", CFrame.new(position))
-end
-
 -- Lights the flooded room from below, as if the water glows. It has no shadows, so
 -- it stays on phones.
 local function buildPoolLight()
@@ -186,8 +171,17 @@ for _, position in Hall.Lanterns do
 end
 buildSeaLight()
 buildPoolLight()
-buildDrip(Vector3.new(-11.2, 13.5, -36))
-buildDrip(Vector3.new(-11.2, 13.5, -44))
+-- Two under the burst pipe, and one under each damp patch in the ceiling
+for _, position in
+	{
+		Vector3.new(-11.2, 13.5, -36),
+		Vector3.new(-11.2, 13.5, -44),
+		Vector3.new(-10.2, 16.8, -20.6),
+		Vector3.new(10.2, 16.8, -55.4),
+	}
+do
+	anchorAt("Drip", CFrame.new(position)):AddTag("Drip")
+end
 
 -- The game fills this with terrain water, which a model file can't hold.
 local water = anchorAt("Water", CFrame.new(WATER.Position))
