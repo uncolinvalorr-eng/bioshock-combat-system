@@ -23,4 +23,17 @@ export type Shown = {
 	Spread: { Vector3 },
 }
 
+export type Gesture = "Equip" | "Cast"
+
+-- How the hand moves in first person.
+export type HandAnimation = {
+	-- Seconds each gesture takes, and how long the hand then stays up.
+	EquipLength: number,
+	CastLength: number,
+	Idle: number,
+	-- Where the hand is, some seconds after the gesture started. It carries on
+	-- into the idle.
+	GetPose: (gesture: Gesture, elapsed: number) -> CFrame,
+}
+
 return {}

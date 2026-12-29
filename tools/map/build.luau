@@ -117,7 +117,6 @@ local function buildLamp(position: Vector3)
 	spot.Range = 14
 	spot.Angle = 90
 	spot.Face = roblox.Enum.NormalId.Bottom
-	spot.Shadows = true
 	spot.Color = LAMP_COLOR
 	spot.Parent = holder
 

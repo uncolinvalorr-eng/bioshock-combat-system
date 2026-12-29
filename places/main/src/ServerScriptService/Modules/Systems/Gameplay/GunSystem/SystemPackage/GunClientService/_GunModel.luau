@@ -5,15 +5,18 @@ export type GunModel = {
 	Model: Model,
 	Muzzle: Attachment,
 	LeftHand: BasePart,
-	Pose: (gun: CFrame, magazine: CFrame, leftHand: Vector3) -> (),
+	Pose: (gun: CFrame, magazine: CFrame, leftHand: CFrame, raise: number) -> (),
 }
 
 const DARK = Color3.fromRGB(92, 96, 102)
 const BRASS = Color3.fromRGB(158, 118, 62)
 const WOOD = Color3.fromRGB(88, 54, 34)
 const ARM_LENGTH = 1.7
+const HAND_SIZE = 0.42
+const WRIST_GAP = 0.14
 const RIGHT_ELBOW = Vector3.new(1.25, -0.75, 1.15)
 const LEFT_ELBOW = Vector3.new(-0.75, -0.95, 0.75)
+const RAISED_ELBOW = Vector3.new(-1.5, -0.95, 0.75)
 const RIGHT_HAND = Vector3.new(0, -0.38, 0.36)
 
 local function newPart(name: string, size: Vector3, material: Enum.Material, color: Color3): Part
@@ -217,18 +220,18 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 	magazine.Parent = model
 	const magazineJoint = join(receiver, magazine, CFrame.identity)
 
-	local function addArm(name: string): (Motor6D, BasePart)
+	local function addArm(name: string): (Motor6D, BasePart, Motor6D)
 		const arm =
 			newPart(name, Vector3.new(0.5, 0.5, ARM_LENGTH), Enum.Material.SmoothPlastic, sleeve)
 		arm.Parent = model
 		const hand =
-			newPart(`{name}Hand`, Vector3.new(0.42, 0.42, 0.42), Enum.Material.SmoothPlastic, skin)
+			newPart(`{name}Hand`, Vector3.one * HAND_SIZE, Enum.Material.SmoothPlastic, skin)
 		hand.Parent = model
-		join(arm, hand, CFrame.new(0, 0, -ARM_LENGTH / 2 - 0.1))
-		return join(root, arm, CFrame.identity), hand
+		const wrist = join(arm, hand, CFrame.new(0, 0, -ARM_LENGTH / 2 - 0.1))
+		return join(root, arm, CFrame.identity), hand, wrist
 	end
 	const rightArm = addArm("RightArm")
-	const leftArm, leftHandPart = addArm("LeftArm")
+	const leftArm, leftHandPart, leftWrist = addArm("LeftArm")
 
 	const muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
@@ -245,6 +248,8 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 	fill.Parent = root
 
 	model:ScaleTo(scale)
+	-- Read after scaling, which moves the joints too.
+	const wristRest = leftWrist.C0
 
 	local function place(joint: Motor6D, cframe: CFrame)
 		joint.C0 = cframe.Rotation + cframe.Position * scale
@@ -258,11 +263,18 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 		Model = model,
 		Muzzle = muzzle,
 		LeftHand = leftHandPart,
-		Pose = function(gun: CFrame, magazineOffset: CFrame, leftHand: Vector3)
+		-- The left hand's rotation turns the wrist, on top of the arm's direction.
+		-- The elbow swings out as the hand leaves the gun.
+		Pose = function(gun: CFrame, magazineOffset: CFrame, leftHand: CFrame, raise: number)
 			place(gunJoint, gun)
 			place(magazineJoint, CFrame.new(0, -0.38, -0.15) * magazineOffset)
 			reach(rightArm, RIGHT_ELBOW, gun * RIGHT_HAND)
-			reach(leftArm, LEFT_ELBOW, gun * leftHand)
+			reach(leftArm, LEFT_ELBOW:Lerp(RAISED_ELBOW, raise), gun * leftHand.Position)
+			-- Bends at the back of the hand, a little further out, so the forearm
+			-- doesn't cut into it.
+			const back = CFrame.new(0, 0, HAND_SIZE / 2 * scale)
+			const out = CFrame.new(0, 0, -WRIST_GAP * raise * scale)
+			leftWrist.C0 = wristRest * out * back * leftHand.Rotation * back:Inverse()
 		end,
 	}
 end

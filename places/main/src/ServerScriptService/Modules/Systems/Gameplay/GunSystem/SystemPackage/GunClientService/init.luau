@@ -29,8 +29,6 @@ const MAX_HOLES = 30
 const LUNGE_WIDEN = 6
 const LUNGE_ROLL = math.rad(2)
 const LUNGE_DROP = 0.2
--- Where the left hand goes to cast, measured like REST.
-const RAISED_HAND = Vector3.new(-0.55, 0.85, -0.35)
 
 type Sounds = { Shot: Sound, Click: Sound }
 type Config = { Gun: GunTypes.GunStats, Sounds: Sounds }
@@ -51,7 +49,7 @@ local Module = {
 local config: Config? = nil
 local getBob: ((deltaTime: number) -> Vector3)? = nil
 local getLunge: (() -> (number, number))? = nil
-local getHandRaise: (() -> number)? = nil
+local getHandPose: (() -> (number, CFrame))? = nil
 local leftHand: BasePart? = nil
 local shotSound: Sound
 local clickSound: Sound
@@ -92,10 +90,18 @@ end
 
 --[[
 	Lets something else take the left hand off the gun. The function runs once a
-	frame and returns how far the hand is raised, from 0 to 1.
+	frame. It returns how far the hand has left the gun, from 0 to 1, and where it
+	goes, measured like REST. The rotation turns the wrist.
 ]]
-function Module:SetLeftHandRaise(newGetHandRaise: () -> number)
-	getHandRaise = newGetHandRaise
+function Module:SetLeftHandPose(newGetHandPose: () -> (number, CFrame))
+	getHandPose = newGetHandPose
+end
+
+-- The arms and hands are built this much smaller than they look.
+Module.ArmScale = SCALE
+
+function Module:GetLeftHand(): BasePart?
+	return leftHand
 end
 
 --[[
@@ -322,9 +328,15 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			const kicked = CFrame.new(0, 0, 0.15 * kick)
 				* CFrame.Angles(math.rad(4) * kick * calm, 0, 0)
 			const gunPose = REST:Lerp(AIM, aimAlpha) * kicked * gunMove
-			const raise = if getHandRaise then getHandRaise() else 0
-			hand = hand:Lerp(gunPose:PointToObjectSpace(RAISED_HAND), raise)
-			view.Pose(gunPose, magazine, hand)
+			local handPose = CFrame.new(hand)
+			local raise = 0
+			if getHandPose then
+				local raised: CFrame
+				raise, raised = getHandPose()
+				const raisedAt = gunPose:PointToObjectSpace(raised.Position)
+				handPose = handPose:Lerp(CFrame.new(raisedAt) * raised.Rotation, raise)
+			end
+			view.Pose(gunPose, magazine, handPose, raise)
 			const base = OFFSET * CFrame.new(bob - Vector3.yAxis * LUNGE_DROP * lunge)
 			view.Model:PivotTo(
 				look
