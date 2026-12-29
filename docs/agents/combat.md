@@ -3,10 +3,13 @@
 How melee combat should feel and how to build it. Read it before making or changing an attack, a hit, or
 knockback. Animation methods are in `animation.md`, and hit effects are in `vfx.md`.
 
+**This game is first person.** Attacks go where the camera looks, and each one needs a first-person animation and a
+body animation with the same timing. `first-person.md` covers the arms and the feedback the attacker sees.
+
 The feel and the numbers come from one tutorial: a three-hit sword combo on an R6 character. Its code isn't
-safe for a multiplayer game, so the build section is our own design. None of this is tested here yet. Treat
+safe for a multiplayer game, so the build section is our own design. Only the enemy attack marked "playtest" is tested here. Treat
 the numbers as a starting point and agree on the final ones with the person. Points marked "(ours)" are our
-own advice. Guns, abilities, blocking, dodging, and enemy AI are not covered yet.
+own advice. Guns are in `guns.md`. Abilities, blocking, dodging, and enemy AI are not covered yet.
 
 ## What makes a hit feel good
 
@@ -66,12 +69,13 @@ One `CombatSystem` in `Systems/Gameplay`, laid out as `ExampleSystem` shows. No 
 
 **The flow**
 
-1. The client reads the input, plays the swing and its sound at once, and tells the server "attack". It never
-   sends a target, damage, or combo step.
+1. The client reads the input, plays the swing and its sound at once, and tells the server "attack" with
+   the camera's look direction. It never sends a target, damage, or combo step.
 2. The server checks that the player is alive, holds that weapon, isn't stunned, and is past the cooldown.
    Allow a small margin for lag. If a check fails, ignore the request.
 3. The server works out the combo step from its own record, and waits until that swing's strike time.
-4. It checks again that the attacker is alive and not stunned, then looks for targets in front.
+4. It checks again that the attacker is alive and not stunned, then looks for targets
+   along the look direction.
 5. For each target, once per swing: alive, can be attacked, within reach, and no wall between.
 6. It applies the damage, stun, and push, then tells clients who was hit. Clients play the effects.
 
@@ -81,7 +85,7 @@ One `CombatSystem` in `Systems/Gameplay`, laid out as `ExampleSystem` shows. No 
   Balance changes then never touch code.
 - **Finding targets:**
   [`workspace:GetPartBoundsInBox`](https://create.roblox.com/docs/reference/engine/classes/WorldRoot#GetPartBoundsInBox)
-  with a box in front of the root part. It returns parts, so reduce them to a set of characters. Don't use
+  with a box in front of the eyes, turned the way the camera looks. It returns parts, so reduce them to a set of characters. Don't use
   `Blockcast` alone up close: it misses anything already touching its starting shape.
 - **Pushing:** `LinearVelocity` for a push that lasts, or `ApplyImpulse` for one instant shove. An impulse has to
   be multiplied by `AssemblyMass`, or heavier characters move less. Push along the ground from attacker to target.
@@ -116,14 +120,52 @@ The tutorial doesn't give these, or its value doesn't fit our design. Tune them 
 - Cooldown margin for lag: 0.05 seconds.
 - Fade into a swing or a hit reaction: `track:Play(0.05)`. The default fade of 0.1 eats a third of a swing.
 
+### An enemy's melee attack, seen in first person
+
+From our playtest (Studio, one player, one PC, 2026-12-29, about 20 FPS). An R15 enemy walks up, raises an arm, and swings:
+
+| Thing | Value (playtest) |
+|---|---|
+| Stops at | 6.5 studs from the player, root to root. Measured 6.2 from the camera |
+| Hit box, full size X, Y, Z in studs | 4, 5, 8 |
+| Wind-up, from the arm rising to the hit | 0.6 seconds |
+| Arm raise | 165 degrees |
+| Recovery before it moves or attacks again | 0.9 seconds |
+
+- **Don't stop closer.** At 4.5 studs the enemy filled the view, and its raised arm was out of sight above the screen.
+- **The hit box has to reach past the stopping distance.** 8 is 1.5 studs more than 6.5, so standing still means being hit, while
+  backing off 3 studs during the wind-up avoids it (calculated for a box that starts at the enemy's root, untested).
+- **Check:** stand still and take a screenshot 0.5 seconds into the wind-up. The enemy's head and raised hand should both be in view.
+
 ### Code for the hard parts (ours)
 
 Type-checked, not run in a game. They go in the server service.
 
-**Find targets in front.** Each character counts once, and walls block the hit:
+**Read the look direction.** The client sends `workspace.CurrentCamera.CFrame.LookVector`. The server types it as
+`unknown` and refuses anything that isn't a direction:
 
 ```lua
-local function findTargets(attacker: Model, boxSize: Vector3): { Model }
+local function readAim(value: unknown): Vector3?
+	if typeof(value) ~= "Vector3" then
+		return nil
+	end
+	const length = value.Magnitude
+	-- Written as a range so that NaN fails it too.
+	if length > 0.9 and length < 1.1 then
+		return value.Unit
+	end
+	return nil
+end
+```
+
+**Find targets where the player looks.** The server uses its own position for the eyes, so a client can't attack from
+somewhere else. Each character counts once, and walls block the hit:
+
+```lua
+-- The eyes of a standard R15 avatar are about this far above its root part.
+const EYE_OFFSET = Vector3.new(0, 1.5, 0)
+
+local function findTargets(attacker: Model, aim: Vector3, boxSize: Vector3): { Model }
 	const attackerHumanoid = attacker:FindFirstChildOfClass("Humanoid")
 	const root = attackerHumanoid and attackerHumanoid.RootPart
 	if not root then
@@ -132,8 +174,9 @@ local function findTargets(attacker: Model, boxSize: Vector3): { Model }
 
 	const overlap = OverlapParams.new()
 	overlap.ExcludeInstances = { attacker }
-	-- The box starts at the attacker's middle, so nobody behind them is hit.
-	const boxCFrame = root.CFrame * CFrame.new(0, 0, -boxSize.Z / 2)
+	-- The box starts at the attacker's eyes, so nobody behind them is hit.
+	const eyes = root.Position + EYE_OFFSET
+	const boxCFrame = CFrame.lookAlong(eyes, aim) * CFrame.new(0, 0, -boxSize.Z / 2)
 
 	local seen: { [Model]: boolean } = {}
 	local targets: { Model } = {}
@@ -154,8 +197,8 @@ local function findTargets(attacker: Model, boxSize: Vector3): { Model }
 		wallCheck.FilterType = Enum.RaycastFilterType.Exclude
 		wallCheck.FilterDescendantsInstances = { attacker, character }
 		wallCheck.RespectCanCollide = true
-		const toTarget = targetRoot.Position - root.Position
-		if not workspace:Raycast(root.Position, toTarget, wallCheck) then
+		const toTarget = targetRoot.Position - eyes
+		if not workspace:Raycast(eyes, toTarget, wallCheck) then
 			table.insert(targets, character)
 		end
 	end
@@ -220,6 +263,7 @@ Start each player at `{ Step = 0, ReadyAt = 0, StunnedUntil = 0 }`, with `waits`
 
 ## Checking it
 
+- Look up, down, and at the floor while attacking. Hits should match what the middle of the screen shows.
 - Attack from behind, from the side, through a wall, and with several targets in the box.
 - Spam clicks, swap weapons mid-swing, and die mid-swing.
 - Watch from a second player's screen: swing, reaction, push, and sounds should all show there.

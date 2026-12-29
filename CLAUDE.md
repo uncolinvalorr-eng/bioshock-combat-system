@@ -117,9 +117,18 @@ Read `docs/agents/characters.md` before modeling, texturing, or rigging a charac
 
 Read `docs/agents/animation.md` before animating a character or importing an animation.
 
+## First person
+
+Read `docs/agents/first-person.md` before making a weapon or power, animating the player's own arms, moving the
+camera, or writing code that moves a character's joints.
+
 ## Combat
 
 Read `docs/agents/combat.md` before making or changing an attack, a hit, or knockback.
+
+## Guns
+
+Read `docs/agents/guns.md` before making or changing anything that shoots, recoil, or a server check on a shot.
 
 ## Materials
 
@@ -137,6 +146,11 @@ Read `docs/agents/vfx.md` before adding fire, smoke, fog, explosions, or any oth
 ## Water
 
 Read `docs/agents/water.md` before adding water, puddles, a flooded area, or an underwater view.
+
+## Sound
+
+Read `docs/agents/sound.md` before adding footsteps, background ambience, reverb, or any other sound, or changing Roblox's default
+character sounds.
 
 ## Studio MCP usage
 

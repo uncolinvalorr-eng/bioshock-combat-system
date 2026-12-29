@@ -5,7 +5,7 @@ before adding water. Property meanings are in Roblox's
 [terrain water](https://create.roblox.com/docs/parts/terrain#water-appearance) section.
 
 The advice comes from one tutorial, with its settings read off the screen. Items marked **(ours)** are
-this guide's own, for this game. Nothing here is tested in Studio yet.
+this guide's own, for this game. Only the flooded room and the puddle have been tried in Studio (2026-12-29, one PC).
 
 ## What makes water look real
 
@@ -66,8 +66,8 @@ Select `Terrain` in the Explorer. The tutorial's green pond, at sunset:
 - **Set reflectance to 0 while choosing the color**, or the sky's color hides your changes. Then bring it
   back up if the place needs it.
 - Even at 0 reflectance, the pond kept a bright glint from the sun.
-- **For a flooded room lit by lamps (ours)**, start from the pond's values with a little reflectance (0.2
-  to 0.4), so lamps show on the surface.
+- **For a flooded room lit by lamps (ours)**, use the tested values in the steps below,
+  not the pond's, which look like mud indoors. Reflectance 0.3 lets lamps show on the surface.
 - Some water settings show only while playing, or with Studio's Editor Quality Level at its highest.
 
 **A flooded room, step by step (ours):**
@@ -80,20 +80,25 @@ Select `Terrain` in the Explorer. The tutorial's green pond, at sunset:
 const terrain = workspace.Terrain
 -- Center and size of the water, in studs.
 terrain:FillBlock(CFrame.new(0, 2, 0), Vector3.new(40, 4, 60), Enum.Material.Water)
-terrain.WaterColor = Color3.fromRGB(58, 54, 40)
-terrain.WaterTransparency = 0.7
+terrain.WaterColor = Color3.fromRGB(70, 96, 90)
+terrain.WaterTransparency = 1
 terrain.WaterReflectance = 0.3
 terrain.WaterWaveSize = 0.05
 terrain.WaterWaveSpeed = 4
 ```
 
-4. Add the wet band: a strip 0.5 to 1 stud tall above the surface, darker and smoother than the wall.
+   Tested in Studio on 2026-12-29: clear green water, with the floor and steps showing through. The first try, color 58, 54, 40
+   with transparency 0.7, looked like opaque mud.
+4. **Keep every step and floor off the water's level.** A top level with the surface flickers (z-fighting). Count the
+   water as one more surface when checking for overlaps.
+5. Add the wet band: a strip 0.5 to 1 stud tall above the surface, darker and smoother than the wall.
 
 Limits: `WaterTransparency` and `WaterReflectance` go from 0 to 1, `WaterWaveSize` from 0 to 1 stud, and
 `WaterWaveSpeed` from 0 to 100 waves a minute.
 
-**Puddle (ours):** a part 0.05 studs thick, its top 0.03 studs above the floor, `Material` Glass, `Transparency`
-0.6, `Reflectance` 0, `Color` 40, 38, 32, `CanCollide` and `CastShadow` off. For a painted puddle in a texture,
+**Puddle (ours, tested):** a part 0.05 studs thick, its top 0.03 studs above the floor, with a `SpecialMesh` whose
+`MeshType` is `Sphere` for a round edge. `Material` SmoothPlastic, `Transparency` 0.6, `Color` 22, 26, 26, `CanCollide` and
+`CastShadow` off. It looks dark and damp, but not like a mirror. Don't use Glass: it showed as a solid white slab in a dark room. For a painted puddle in a texture,
 use roughness 0.05 to 0.15 for the water and 0.6 or more for the dry floor.
 
 ## Finishing the surface

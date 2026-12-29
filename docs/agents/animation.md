@@ -7,7 +7,11 @@ changing a character animation. Rigs and weights are in `characters.md`.
 
 The Blender steps come from tutorials, the main two on R6 rigs. The smoothing steps work the same on R15,
 but its rig file doesn't fit. Not tested here yet. Points marked
-"(ours)" are our own advice. Facial animation and first-person arms are not covered yet.
+"(ours)" are our own advice. Facial animation is not covered yet.
+
+**The game is first person.** Every attack needs two animations with the same timing: this guide's body animation,
+which other players see, and one for the player's own arms, covered in `first-person.md`. Don't reuse the body one
+for the arms. A wide body swing looks weak or leaves the screen up close.
 
 ## Setup
 
