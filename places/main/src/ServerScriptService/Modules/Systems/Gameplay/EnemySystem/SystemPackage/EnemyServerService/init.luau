@@ -14,6 +14,11 @@ const ENEMY_TAG = "Enemy"
 const EYE_OFFSET = Vector3.new(0, 1.5, 0)
 -- Seconds an enemy keeps walking to where it last saw a player.
 const SEARCH_TIME = 4
+-- An enemy that just saw someone stops and turns for this long, so the player
+-- learns they were seen.
+const NOTICE_TIME = 0.4
+-- An enemy shot from beyond its sight goes to the nearest player this close.
+const HEARING = 120
 -- Enemies aim to stop this much inside their reach.
 const REACH_MARGIN = 0.5
 -- How close to its own spot an enemy must be to attack. Without this, enemies
@@ -38,10 +43,15 @@ local function canSee(from: Vector3, character: Model, targetRoot: BasePart): bo
 	return workspace:Raycast(eyes, targetRoot.Position + EYE_OFFSET - eyes, rayParams) == nil
 end
 
-local function findPlayerNear(position: Vector3, sight: number): (Player?, BasePart?)
+-- Finds the nearest player that the test accepts.
+local function findNearestPlayer(
+	position: Vector3,
+	range: number,
+	isFound: (character: Model, root: BasePart) -> boolean
+): (Player?, BasePart?)
 	local bestPlayer: Player? = nil
 	local best: BasePart? = nil
-	local bestDistance = sight
+	local bestDistance = range
 	for _, player in Players:GetPlayers() do
 		const character = player.Character
 		const humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -55,12 +65,18 @@ local function findPlayerNear(position: Vector3, sight: number): (Player?, BaseP
 			and not character:FindFirstChildOfClass("ForceField")
 		then
 			const distance = (root.Position - position).Magnitude
-			if distance < bestDistance and canSee(position, character, root) then
+			if distance < bestDistance and isFound(character, root) then
 				bestPlayer, best, bestDistance = player, root, distance
 			end
 		end
 	end
 	return bestPlayer, best
+end
+
+local function findVisiblePlayer(position: Vector3, sight: number): (Player?, BasePart?)
+	return findNearestPlayer(position, sight, function(character: Model, root: BasePart): boolean
+		return canSee(position, character, root)
+	end)
 end
 
 -- One step away from whoever is too close, the player included, else no step.
@@ -185,6 +201,7 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 		const isInPlace = not goal or ((goal - root.Position) * FLAT).Magnitude < SPOT_MARGIN
 		if Ring.isAttacker(ring, model) and distance <= stats.AttackReach and isInPlace then
 			humanoid:MoveTo(root.Position)
+			model:SetAttribute("State", "Attack")
 			attackAsync(model, humanoid, targetRoot, root, stats)
 			Ring.finishAttack(ring, model)
 		elseif goal then
@@ -196,20 +213,48 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 		end
 	end
 
+	local lastSeen = root.Position
+	local searchUntil = 0
+	local lastHealth = humanoid.Health
+	humanoid.HealthChanged:Connect(function(health: number)
+		if health < lastHealth and not target then
+			const _, shooterRoot = findNearestPlayer(root.Position, HEARING, function(): boolean
+				return true
+			end)
+			if shooterRoot then
+				lastSeen = shooterRoot.Position
+				searchUntil = os.clock() + SEARCH_TIME
+			end
+		end
+		lastHealth = health
+	end)
+
 	task.spawn(function()
 		local side = 1
-		local lastSeen = root.Position
-		local searchUntil = 0
 		while not isDead do
-			const player, targetRoot = findPlayerNear(root.Position, stats.Sight)
+			const player, targetRoot = findVisiblePlayer(root.Position, stats.Sight)
 			setTarget(player)
 			if player and targetRoot then
+				const isCalm = os.clock() >= searchUntil
 				lastSeen = targetRoot.Position
 				searchUntil = os.clock() + SEARCH_TIME
-				chaseAsync(player, targetRoot)
+				if isCalm then
+					model:SetAttribute("State", "Notice")
+					humanoid:MoveTo(root.Position)
+					const away = (lastSeen - root.Position) * FLAT
+					if away.Magnitude > 0.1 then
+						root.CFrame = CFrame.lookAlong(root.Position, away)
+					end
+					task.wait(NOTICE_TIME)
+				else
+					model:SetAttribute("State", "Chase")
+					chaseAsync(player, targetRoot)
+				end
 			elseif os.clock() < searchUntil then
+				model:SetAttribute("State", "Search")
 				Walker.walkAsync(walker, lastSeen)
 			else
+				model:SetAttribute("State", "Patrol")
 				-- Without a patrol, this walks it back to its post.
 				const goal = spawnPart.Position + Vector3.xAxis * patrol * side
 				if ((goal - root.Position) * FLAT).Magnitude < 1.5 then
