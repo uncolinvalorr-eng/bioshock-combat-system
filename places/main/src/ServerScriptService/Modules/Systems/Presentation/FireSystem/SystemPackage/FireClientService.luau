@@ -1,8 +1,10 @@
 --!strict
 
 const CollectionService = game:GetService("CollectionService")
+const Debris = game:GetService("Debris")
 const GuiService = game:GetService("GuiService")
 const RunService = game:GetService("RunService")
+const TweenService = game:GetService("TweenService")
 
 const PARTICLES = "rbxasset://textures/particles/"
 const LIGHT_BRIGHTNESS = 2
@@ -12,6 +14,7 @@ const FLICKER_DISTANCE = 80
 -- Each change makes Roblox work out the light around the fire again, so it
 -- changes 12 times a second instead of every frame.
 const FLICKER_STEP = 1 / 12
+const BURN_OUT_TIME = 2
 
 type FireConfig = {
 	-- Put on the layers a fire still reads without.
@@ -99,6 +102,17 @@ local function addFire(attachment: Attachment, scale: number, config: FireConfig
 	return light
 end
 
+-- Stops the flames and lets the ones already in the air finish.
+local function burnOut(attachment: Attachment, light: PointLight)
+	for _, layer in attachment:GetChildren() do
+		if layer:IsA("ParticleEmitter") then
+			layer.Enabled = false
+		end
+	end
+	TweenService:Create(light, TweenInfo.new(BURN_OUT_TIME / 2), { Brightness = 0 }):Play()
+	Debris:AddItem(attachment, BURN_OUT_TIME)
+end
+
 local flickerAt = 0
 
 local function flicker()
@@ -120,7 +134,8 @@ end
 
 --[[
 	Burns a fire on every part with this tag. A number attribute "Scale" on the
-	part changes its size, and 1 is about 3 studs high.
+	part changes its size, and 1 is about 3 studs high. "Front" draws the flames
+	that many studs nearer the camera, for a fire inside something solid.
 ]]
 function Module:RegisterFireTag(tag: string, config: FireConfig)
 	local function add(instance: Instance)
@@ -133,12 +148,21 @@ function Module:RegisterFireTag(tag: string, config: FireConfig)
 		attachment.Parent = instance
 		lights[instance] =
 			addFire(attachment, if typeof(scale) == "number" then scale else 1, config)
+		const front = instance:GetAttribute("Front")
+		if typeof(front) == "number" then
+			for _, layer in attachment:GetChildren() do
+				if layer:IsA("ParticleEmitter") then
+					layer.ZOffset += front
+				end
+			end
+		end
 	end
 	CollectionService:GetInstanceAddedSignal(tag):Connect(add)
 	CollectionService:GetInstanceRemovedSignal(tag):Connect(function(instance: Instance)
 		const light = lights[instance]
-		if light and light.Parent then
-			light.Parent:Destroy()
+		const attachment = light and light.Parent
+		if light and attachment and attachment:IsA("Attachment") then
+			burnOut(attachment, light)
 		end
 		lights[instance] = nil
 	end)

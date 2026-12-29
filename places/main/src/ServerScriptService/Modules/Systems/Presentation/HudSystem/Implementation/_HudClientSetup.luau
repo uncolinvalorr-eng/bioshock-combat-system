@@ -27,6 +27,7 @@ function Module:Init()
 	HudClientService:Configure({
 		Power = PowerClientService.Energy,
 		MaxPower = PowerNetwork.MaxEnergy,
+		PowerName = PowerClientService.Title,
 		Stamina = SprintClientService.Stamina,
 		MaxStamina = SprintClientService.MaxStamina,
 		Ammo = GunClientService.Ammo,

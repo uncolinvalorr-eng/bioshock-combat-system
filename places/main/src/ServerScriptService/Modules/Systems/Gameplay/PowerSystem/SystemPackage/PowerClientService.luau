@@ -12,6 +12,8 @@ const RAISE_TIME = 0.1
 const EQUIP_RAISE_TIME = 0.25
 const DROP_TIME = 0.3
 const AFTERGLOW = 0.3
+-- How long a new movement takes to leave the pose before it.
+const BLEND_TIME = 0.12
 
 type Show = (caster: Player, shown: PowerTypes.Shown) -> ()
 type Power = {
@@ -21,10 +23,14 @@ type Power = {
 }
 
 const energy = Vide.source(PowerNetwork.MaxEnergy)
+const title = Vide.source("")
+const shortTitle = Vide.source("")
 
 local Module = {
-	-- A source for the HUD.
+	-- Sources for the HUD and the touch buttons.
 	Energy = energy,
+	Title = title,
+	ShortTitle = shortTitle,
 }
 
 const powers: { [string]: Power? } = {}
@@ -35,11 +41,19 @@ local startedAt = -math.huge
 local raisedAt = -math.huge
 local lowerAt = -math.huge
 local gestureEndsAt = -math.huge
-local readyAt = 0
+local lastPose: PowerTypes.ArmPose? = nil
+local blendFrom: PowerTypes.ArmPose? = nil
+const readyTimes: { [string]: number? } = {}
+
+local function takeUp(name: string, stats: PowerTypes.PowerStats)
+	selected = name
+	title(stats.Title)
+	shortTitle(stats.ShortTitle)
+end
 
 --[[
-	Adds a power, what a cast of it looks like, and how the hand moves. The first
-	one added is the one the player casts.
+	Adds a power, what a cast of it looks like, and how the hand moves. The one
+	in the lowest slot is the one the player starts with.
 ]]
 function Module:RegisterPower(
 	name: string,
@@ -48,7 +62,10 @@ function Module:RegisterPower(
 	hand: PowerTypes.HandAnimation
 )
 	powers[name] = { Stats = stats, Show = show, Hand = hand }
-	selected = selected or name
+	const first = if selected then powers[selected] else nil
+	if not first or stats.Slot < first.Stats.Slot then
+		takeUp(name, stats)
+	end
 end
 
 -- Casting is refused while any registered function returns true.
@@ -68,6 +85,7 @@ local function startGesture(newGesture: PowerTypes.Gesture, hand: PowerTypes.Han
 		const left = math.clamp(1 - (now - lowerAt) / DROP_TIME, 0, 1)
 		raisedAt = now - left * getRaiseTime(newGesture)
 	end
+	blendFrom = if now < lowerAt + DROP_TIME then lastPose else nil
 	gesture = newGesture
 	startedAt = now
 	gestureEndsAt = now + (if newGesture == "Cast" then hand.CastLength else hand.EquipLength)
@@ -79,6 +97,34 @@ function Module:Equip()
 	const power = if selected then powers[selected] else nil
 	if power then
 		startGesture("Equip", power.Hand)
+	end
+end
+
+function Module:GetSelected(): string?
+	return selected
+end
+
+-- Takes up the next power, or the one before with -1. It does nothing in the
+-- middle of a cast.
+function Module:Cycle(step: number)
+	const now = os.clock()
+	if gesture == "Cast" and now < gestureEndsAt then
+		return
+	end
+	const names: { string } = {}
+	for name in powers do
+		table.insert(names, name)
+	end
+	table.sort(names, function(a: string, b: string): boolean
+		const first, second = powers[a], powers[b]
+		return first ~= nil and second ~= nil and first.Stats.Slot < second.Stats.Slot
+	end)
+	const index = if selected then table.find(names, selected) else nil
+	const name = names[((index or 1) - 1 + step) % #names + 1]
+	const power = powers[name]
+	if power and name ~= selected then
+		takeUp(name, power.Stats)
+		self:Equip()
 	end
 end
 
@@ -94,6 +140,11 @@ function Module:IsCasting(): boolean
 	return gesture == "Cast" and os.clock() < gestureEndsAt + AFTERGLOW
 end
 
+-- The hand's latest movement, and the seconds since it began.
+function Module:GetGesture(): (PowerTypes.Gesture, number)
+	return gesture, os.clock() - startedAt
+end
+
 --[[
 	Returns how far the casting hand has left the gun, from 0 to 1, and the pose
 	of its arm while it has.
@@ -107,7 +158,19 @@ function Module:GetHandPose(): (number, PowerTypes.ArmPose?)
 	const up = math.clamp((now - raisedAt) / getRaiseTime(gesture), 0, 1)
 	const down = math.clamp((now - lowerAt) / DROP_TIME, 0, 1)
 	const raise = up * (1 - down)
-	return raise * raise * (3 - 2 * raise), power.Hand.GetPose(gesture, now - startedAt)
+	local pose = power.Hand.GetPose(gesture, now - startedAt)
+	const blend = math.clamp((now - startedAt) / BLEND_TIME, 0, 1)
+	const from = blendFrom
+	if from and blend < 1 then
+		pose = {
+			Shoulder = from.Shoulder:Lerp(pose.Shoulder, blend),
+			Hand = from.Hand:Lerp(pose.Hand, blend),
+			Elbow = from.Elbow:Lerp(pose.Elbow, blend),
+			Wrist = from.Wrist:Lerp(pose.Wrist, blend),
+		}
+	end
+	lastPose = pose
+	return raise * raise * (3 - 2 * raise), pose
 end
 
 local function isBlocked(): boolean
@@ -154,7 +217,8 @@ function Module:Cast()
 	if
 		not name
 		or not power
-		or now < readyAt
+		or now < (readyTimes[name] or 0)
+		or (gesture == "Cast" and now < gestureEndsAt)
 		or energy() < power.Stats.Energy
 		or not getLiveCharacter()
 		or isBlocked()
@@ -162,7 +226,7 @@ function Module:Cast()
 		return
 	end
 	startGesture("Cast", power.Hand)
-	readyAt = now + power.Stats.Cooldown
+	readyTimes[name] = now + power.Stats.Cooldown
 	task.delay(power.Stats.Windup, send, name, power.Stats)
 end
 
@@ -187,8 +251,12 @@ function Module:Start()
 	)
 	UserInputService.InputBegan:Connect(function(input: InputObject, isHandled: boolean)
 		const isCastKey = input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonL1
-		if isCastKey and not isHandled then
+		if isHandled then
+			return
+		elseif isCastKey then
 			Module:Cast()
+		elseif input.KeyCode == Enum.KeyCode.X or input.KeyCode == Enum.KeyCode.DPadUp then
+			Module:Cycle(1)
 		end
 	end)
 end

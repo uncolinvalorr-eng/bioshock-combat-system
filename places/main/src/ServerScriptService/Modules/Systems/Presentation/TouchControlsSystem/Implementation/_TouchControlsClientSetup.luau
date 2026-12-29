@@ -79,12 +79,21 @@ function Module:Init()
 		end,
 	})
 	TouchControlsClientService:AddButton({
-		Name = "Shock",
-		Text = "SHOCK",
+		Name = "Power",
+		Text = PowerClientService.ShortTitle,
 		Size = 60,
 		Center = Vector2.new(200, 204),
 		Pressed = function()
 			PowerClientService:Cast()
+		end,
+	})
+	TouchControlsClientService:AddButton({
+		Name = "NextPower",
+		Text = "POWER",
+		Size = 60,
+		Center = Vector2.new(268, 182),
+		Pressed = function()
+			PowerClientService:Cycle(1)
 		end,
 	})
 end
