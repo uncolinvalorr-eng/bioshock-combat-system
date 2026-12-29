@@ -99,3 +99,17 @@ The Studio MCP server uses up the person's Claude usage quickly, so use it spari
 - Work on the files through Rojo and the local checks above by default.
 - Call the MCP only when something has to be tested or read in a running Studio.
 - Avoid screenshots, full-tree dumps and large script reads. Ask for the smallest result that answers the question.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked in this repo's GitHub Issues, through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.
