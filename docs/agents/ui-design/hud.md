@@ -13,8 +13,8 @@ the LOW label all showed, and two respawns left exactly one `Hud` in `PlayerGui`
 health as 0 with an empty bar before it filled.
 
 - **Likely cause, not confirmed:** the sources start at 0, and the HUD is on screen before the character's `Humanoid` arrives.
-- **Fix, untested in Studio:** `Vitals` stays hidden until `MaxHealth` is above 0, and `trackHealth` writes the health before
-  the maximum. To check it, join 5 times and print `Health.Value.Text` whenever `Vitals.Visible` turns true. It should never read 0.
+- **Fix, tested in one join:** every frame it was visible read 100, never 0. `Vitals` stays hidden until `MaxHealth` is above 0, and `trackHealth` writes the health before
+  the maximum. Still to do: join 5 times and print `Health.Value.Text` whenever `Vitals.Visible` turns true. It should never read 0.
 
 ### What the video builds
 

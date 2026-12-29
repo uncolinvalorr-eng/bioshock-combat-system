@@ -55,6 +55,16 @@ the same row also worked. Gamepad, touch, reduced motion, and 30 and 144 FPS are
 5. Back always returns to the previous view, with the same row still selected.
 6. The scene itself isn't chosen. Pick it with the person from their references, along with Style in `ui-design.md`.
 
+### On phones and TVs
+
+From our playtest in Studio's device simulator (2026-12-29). A real phone is untested.
+
+- **A 360 px tall phone leaves only 280 px** inside `CoreUISafeInsets`. Panels 374 and 500 px tall were cut off.
+- **When the shorter side is under 600 px, change the layout instead of shrinking it:** hide the decoration above the title (our
+  sunburst), make rows 48 px tall, and make the main panel 178 px and the settings panel 270 px tall.
+- **On a 1080p TV, set the root `UIScale` to 1.25.** Detect one with `GuiService.ViewportDisplaySize == Enum.DisplaySize.Large`.
+- **Check:** at 780 x 360, each panel's `AbsoluteSize.Y` must be 280 or less, and every row must show without scrolling.
+
 ### Building it
 
 1. Build the scene in a quiet corner of the real map. Place one invisible, anchored part per view, named `MainView`,

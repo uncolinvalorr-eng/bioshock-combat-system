@@ -21,6 +21,7 @@ Read only the ones the task needs.
 | `guns/recoil-and-aiming.md` | Changing recoil or aiming down sights |
 | `guns/server-checks.md` | Writing the remote or the check for a shot |
 | `guns/ammo-and-reloading.md` | Changing magazines, reserves, or reload timing |
+| `ui-design/touch-buttons.md` | Letting phone players fire, aim, and reload |
 
 ## How an instant shot works
 

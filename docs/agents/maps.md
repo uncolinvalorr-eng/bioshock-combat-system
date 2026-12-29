@@ -8,6 +8,14 @@ This game's world is realistic, with classic Roblox avatars in it. Use the layou
 materials from `materials.md` and shapes from `modeling.md` instead of the low-poly kit's flat colors.
 Size everything to an avatar.
 
+## Parts in their own files
+
+Read only the ones the task needs.
+
+| File | Read it when |
+|---|---|
+| `maps/set-dressing.md` | Filling a finished room with stains, props, and debris so it tells a story |
+
 ## Order of work
 
 1. **Reference and scale.** Study a map in the same style, without copying it. Keep a character model
@@ -55,7 +63,7 @@ pieces in multiples of 4, so a kit always lines up.
 - **Rocks:** cut a sphere with Blender's Bisect tool (Fill on) until every side is flat. Six are
   enough. Squashed and shrunk, they become pebbles.
 - **Trees:** three or four kinds. Rotate and resize copies so they don't look repeated.
-  `modeling.md` has the steps for making one.
+  `modeling/trees.md` has the steps for making one.
 - **Fences:** a few versions with slightly crooked rails. Don't mix kinds in one row.
 - Export as FBX with each piece as its own object, or they arrive as one mesh. Recalculate normals first.
 

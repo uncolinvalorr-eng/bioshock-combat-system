@@ -17,6 +17,7 @@ Read only the ones the task needs.
 |---|---|
 | `materials/rust-and-paint.md` | Making worn, painted, or rusty metal |
 | `materials/baking.md` | Turning a Blender material into Roblox texture maps |
+| `materials/trim-sheets.md` | Texturing many walls, ledges, or frames from one shared sheet of strips |
 
 ## Vocabulary
 
@@ -71,7 +72,7 @@ Don't cover walls with `Texture` or `Decal` instances. They batch poorly and add
 - **Reuse before adding.** Build a room from a small kit of pieces that share a few materials. Upload
   each mesh and texture once, since a second upload of the same file doesn't batch with the first.
 - **Recolor with `SurfaceAppearance.Color`** instead of uploading a texture for each color.
-- **A trim sheet is for sharing**, not for packing unrelated textures into one image.
+- **A trim sheet is for sharing**, not for packing unrelated textures into one image. See `materials/trim-sheets.md`.
 
 ## Texture size
 

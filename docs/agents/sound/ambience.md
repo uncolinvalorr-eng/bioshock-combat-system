@@ -102,7 +102,17 @@ All ours, untested:
 6. For a machine or a leak, put a looped `Sound` in its part instead: `Volume` 0.5, distances 6 and 40, `InverseTapered` (ours,
    untested).
 
-This code passed type and style checks, and ran outside Roblox against stand-ins for the engine. It hasn't run in Studio.
+This code passed type and style checks, and ran outside Roblox against stand-ins for the engine.
+
+| Playtest result (stand-in sounds, 2026-12-29) | Still unchecked |
+|---|---|
+| Entering a zone, every 0.5 seconds: Halls 0.25, 0.23, 0.17, 0.08, 0 and Flooded 0, 0.11, 0.22, 0.28, 0.3. The old bed's `Playing` was false at 2 seconds | How any of it sounds |
+| `AmbientReverb` switched to `SewerPipe` and back | Which presets fit the rooms |
+| Five crossings in 5 seconds left only Halls playing | |
+| One `playOneShot()` made one sound, 43.9 studs away | How many come in 5 minutes |
+| `setAmbienceQuiet` took the group to 0.5, then back to 1 over about 3 seconds | One-shots stopping while quiet |
+
+That test turned quiet on at a shot fired or a hit taken, and off 5 seconds after the last one.
 
 ```lua
 const CollectionService = game:GetService("CollectionService")

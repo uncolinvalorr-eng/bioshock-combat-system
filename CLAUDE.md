@@ -108,6 +108,7 @@ UI is built with Vide (`ReplicatedStorage.Packages.Vide`).
 | `animation.md` | Animating a character or importing an animation |
 | `first-person.md` | Making a weapon or power, animating the player's own arms, moving the camera, or writing code that moves a character's joints |
 | `combat.md` | Making or changing an attack, a hit, or knockback |
+| `enemies.md` | Making or changing an enemy, a guard, or a boss, or placing where players and enemies spawn |
 | `guns.md` | Making or changing anything that shoots, recoil, or a server check on a shot |
 | `materials.md` | Texturing a mesh, adding a material, or following a tutorial made for another engine. Also explains graphics terms |
 | `lighting.md` | Changing lighting, the sky, or post-processing effects |
