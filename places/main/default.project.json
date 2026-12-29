@@ -63,18 +63,10 @@
         "LightingStyle": "Realistic",
         "PrioritizeLightingQuality": true,
         "Brightness": 1,
-        "Ambient": [
-          0.08627450980392157,
-          0.10196078431372549,
-          0.12549019607843137
-        ],
-        "OutdoorAmbient": [
-          0.08627450980392157,
-          0.13333333333333333,
-          0.14901960784313725
-        ],
+        "Ambient": [0.24, 0.26, 0.28],
+        "OutdoorAmbient": [0.24, 0.28, 0.3],
         "EnvironmentDiffuseScale": 0.2,
-        "EnvironmentSpecularScale": 0.9,
+        "EnvironmentSpecularScale": 0.3,
         "ShadowSoftness": 0.2,
         "ClockTime": 0,
         "GlobalShadows": true
