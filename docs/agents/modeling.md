@@ -16,6 +16,7 @@ Read only the ones the task needs.
 | `modeling/palette.md` | Coloring simple props with one shared image of swatches |
 | `modeling/scripted.md` | Running Blender from a script, or exporting a mesh. Has the export code |
 | `modeling/trees.md` | Making a tree, bush, cloud, coral, or rounded rock |
+| `modeling/uploading.md` | Uploading meshes and textures from a script, or saving uploaded models into the repo |
 | `modeling/weapons.md` | Making a sword, gun, or anything held in the hand |
 | `modeling/z-fight-check.md` | Every model is finished, before its parts are joined |
 
