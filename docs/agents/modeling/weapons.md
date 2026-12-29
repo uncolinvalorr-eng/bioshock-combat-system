@@ -25,7 +25,8 @@ before settling on roughness. Painted color looks the same almost anywhere.
 
 ## Building weapons by script
 
-Tested 2026-12-29 in Blender 5.3 on a revolver, a machine gun, and a pipe wrench. The scripts are in `art/weapons/` once the
+Tested 2026-12-29 in Blender 5.3 on a revolver, a machine gun, a pipe wrench, a shotgun, a crossbow, a grenade launcher, and a
+chemical sprayer. The scripts are in `art/weapons/` once the
 foundation branch is merged: `shapes.py` (helpers), `weapons.py` (designs), `build.py` (checks, bake, renders, export).
 
 1. Trace the side view as `(forward, up)` points. Scale so a pistol grip is about 0.45 studs tall.
@@ -40,8 +41,8 @@ foundation branch is merged: `shapes.py` (helpers), `weapons.py` (designs), `bui
 
 | Setting | Value |
 |---|---|
-| Triangles | Revolver 5,212, machine gun 6,376, wrench 4,944. Over the 4,000 budget, for weapons held up to the camera |
-| Lengths in studs | Revolver 1.81, machine gun 3.01, wrench 2.08 |
+| Triangles | Revolver 5,212, machine gun 6,376, wrench 4,944, shotgun 4,652, crossbow 5,044, grenade launcher 5,588, sprayer 6,672. Over the 4,000 budget, for weapons held up to the camera |
+| Lengths in studs | Revolver 1.81, machine gun 3.01, wrench 2.08, shotgun 3.36, crossbow 2.26 (1.48 wide), grenade launcher 2.0, sprayer 1.92 |
 | Unwrap | Smart UV Project, angle 60 degrees, island margin 0.004 |
 | Maps | 1024 px, four per weapon |
 | Rounded edges and wear | Bevel shader node, radius 0.012, 8 samples, into the normal. Edge wear is where it differs from the plain normal |
@@ -54,3 +55,16 @@ foundation branch is merged: `shapes.py` (helpers), `weapons.py` (designs), `bui
 - With `--factory-startup`, Blender uses the processor until the script sets `compute_device_type` to `OPTIX`, turns
   the card on, and sets `scene.cycles.device` to `GPU`.
 - Not tested in Roblox yet: the look of the maps there, which needs an upload.
+
+### Mistakes we made and their fixes
+
+| Problem | Fix |
+|---|---|
+| Bow limbs ended 0.02 studs short of the wheels they hold | Give both the same end point, and check joints from the angled view |
+| Crank sat where the right hand holds the grip | Mark both hand positions first, and keep moving parts out of them |
+| Thin pointed ends on trim read as spikes | Use a plain rectangle with a 0.006 bevel |
+| Wheel spokes crossed at the middle and z-fought | Make each spoke its own piece, starting just outside the center |
+| Rivets and labels started inside the surface below, almost level with its hidden face | Start them at least 0.004 away from that face |
+| A plain slab for a receiver | Bevel 0.034 in 3 steps, plus one raised motif and three fins |
+
+Repeat one or two small motifs on every weapon, so they look like a set. Ours are three brass fins and a brass sunburst.

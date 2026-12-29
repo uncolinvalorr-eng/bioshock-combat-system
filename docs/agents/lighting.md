@@ -15,6 +15,7 @@ Read only the ones the task needs.
 |---|---|
 | `lighting/indoors.md` | Lighting any room, corridor, or window, or adding light shafts and dust |
 | `lighting/outdoors.md` | Lighting an outdoor scene by day or by night. Has starting values for `Lighting` and each effect |
+| `lighting/low-quality.md` | A room goes dark by itself, or lamps vanish at low graphics quality |
 | `lighting/project-file.md` | Putting `Lighting` in the Rojo project, or the light looks wrong when a place opens |
 
 ## Look

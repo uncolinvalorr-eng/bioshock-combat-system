@@ -102,7 +102,8 @@ at once, because the gun needs it.
 
 ## Doing it with a block for a hand
 
-Our arm is a sleeve, a wrist joint, and one hand block with no fingers.
+Our arm is the player's own R15 arm: upper arm, forearm, and one hand block with no fingers. Wrist bends over about 20 degrees
+open a gap, so where a pose below bends the wrist further, turn the whole arm instead (`first-person/r15-arms.md`).
 
 | In the video | Ours |
 |---|---|

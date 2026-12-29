@@ -62,6 +62,7 @@ Found in a test in Studio (December 2026):
 - An earlier note, which may be the same thing: for about the first 10
   seconds our hall (`Realistic`) was black or half lit, with only `Neon` showing. We saw it in two runs in Studio on
   2026-12-29. The cause is unknown, and we haven't checked the Roblox app.
-- **Seen once, cause unknown:** in one of five starts, all lighting vanished for at least 3 seconds, `Ambient` too, while neon, fire, and UI stayed visible. Then it came
+- **Later the same day** we found the likely cause of both dark starts, and what to do: `lighting/low-quality.md`.
+- **Seen once:** in one of five starts, all lighting vanished for at least 3 seconds, `Ambient` too, while neon, fire, and UI stayed visible. Then it came
   back. The lights and the `Lighting` properties read normal afterward. Brief lights alone, bolts alone, and two exact repeats didn't bring it back. Don't build a rule on
   this. If it happens again, note the time since Play and what was on screen.
