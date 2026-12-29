@@ -17,6 +17,10 @@ const SEARCH_TIME = 4
 -- An enemy that just saw someone stops and turns for this long, so the player
 -- learns they were seen.
 const NOTICE_TIME = 0.4
+-- Seconds from the end of the wind-up until the arm has come down.
+const STRIKE_TIME = 0.1
+-- The longest network delay an attack waits for.
+const MAX_DELAY = 0.2
 -- An enemy shot from beyond its sight goes to the nearest player this close.
 const HEARING = 120
 -- Enemies aim to stop this much inside their reach.
@@ -110,6 +114,7 @@ local function attackAsync(
 	humanoid: Humanoid,
 	targetRoot: BasePart,
 	root: BasePart,
+	player: Player,
 	stats: EnemyTypes.EnemyStats
 )
 	const flat = (targetRoot.Position - root.Position) * Vector3.new(1, 0, 1)
@@ -122,15 +127,18 @@ local function attackAsync(
 	model:SetAttribute("IsWinding", true)
 	task.wait(stats.Windup)
 	model:SetAttribute("IsWinding", nil)
+	-- The player saw the warning late, and their dodge arrives late too. Checking
+	-- without waiting for that hits players who are already out of the way.
+	task.wait(STRIKE_TIME + math.min(player:GetNetworkPing(), MAX_DELAY))
 	if humanoid.Health <= 0 then
 		return
 	end
 	for _, character in Melee.findTargets(model, aim, stats.HitBox) do
-		const player = Players:GetPlayerFromCharacter(character)
+		const hitPlayer = Players:GetPlayerFromCharacter(character)
 		const victim = character:FindFirstChildOfClass("Humanoid")
-		if player and victim and not character:FindFirstChildOfClass("ForceField") then
+		if hitPlayer and victim and not character:FindFirstChildOfClass("ForceField") then
 			victim:TakeDamage(stats.Damage)
-			EnemyNetwork.PlayerHurt:FireClient(player, root.Position)
+			EnemyNetwork.PlayerHurt:FireClient(hitPlayer, root.Position)
 		end
 	end
 	task.wait(stats.Recovery)
@@ -202,7 +210,7 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 		if Ring.isAttacker(ring, model) and distance <= stats.AttackReach and isInPlace then
 			humanoid:MoveTo(root.Position)
 			model:SetAttribute("State", "Attack")
-			attackAsync(model, humanoid, targetRoot, root, stats)
+			attackAsync(model, humanoid, targetRoot, root, player, stats)
 			Ring.finishAttack(ring, model)
 		elseif goal then
 			Walker.walkAsync(walker, goal, player.Character)
