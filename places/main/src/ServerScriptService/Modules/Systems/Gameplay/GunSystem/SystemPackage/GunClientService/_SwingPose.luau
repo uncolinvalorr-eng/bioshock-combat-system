@@ -23,9 +23,10 @@ end
 -- Hand is where the fist is, from where a gun rests. Turn is the wrench's pitch,
 -- yaw, and roll in degrees. Roll is how the view tilts. Both hits land at 0.2.
 const REST_HAND = Vector3.new(0, -0.08, 0.15)
--- The jaws point ahead, at what it will hit, with the toothed bar toward the
--- player. More yaw shows its flat side, which looks like it is on display.
-const REST_TURN = Vector3.new(58, -22, 205)
+-- The front of the wrench faces the player, with the toothed bar behind it on the
+-- left. The same roll runs through both swings, because a fist can't let the
+-- handle spin.
+const REST_TURN = Vector3.new(62, -54, 280)
 -- The forearm comes in from the lower right at rest. It moves in behind the fist
 -- as that crosses the view, and drops as the fist rises, which keeps the arm's cut end out of sight.
 const REST_SHOULDER = Vector3.new(1.5, -0.9, 1)
@@ -47,16 +48,16 @@ const SWINGS: { Swing } = {
 			key(1.05, 0, -0.08, 0.15),
 		},
 		Turn = {
-			key(0, 58, -22, 205),
-			key(0.06, 68, -44, 205),
-			key(0.145, 64, -112, 205),
-			key(0.2, 16, 58, 215),
-			key(0.245, -2, 88, 219),
-			key(0.33, -14, 106, 221),
-			key(0.47, -15, 108, 220),
-			key(0.75, 38, 6, 210),
-			key(0.95, 59, -21, 205),
-			key(1.05, 58, -22, 205),
+			key(0, 62, -54, 280),
+			key(0.06, 72, -72, 280),
+			key(0.145, 64, -112, 280),
+			key(0.2, 16, 58, 290),
+			key(0.245, -2, 88, 294),
+			key(0.33, -14, 106, 296),
+			key(0.47, -15, 108, 295),
+			key(0.75, 34, 20, 286),
+			key(0.95, 64, -57, 279),
+			key(1.05, 62, -54, 280),
 		},
 		Roll = {
 			key(0, 0, 0, 0),
@@ -77,14 +78,14 @@ const SWINGS: { Swing } = {
 			key(0.9, 0, -0.08, 0.15),
 		},
 		Turn = {
-			key(0, -10, 100, 219),
-			key(0.14, 24, 116, 217),
-			key(0.2, 16, 34, 211),
-			key(0.245, 22, -14, 205),
-			key(0.33, 42, -72, 201),
-			key(0.47, 56, -84, 202),
-			key(0.75, 60, -30, 205),
-			key(0.9, 58, -22, 205),
+			key(0, -10, 100, 294),
+			key(0.14, 24, 116, 292),
+			key(0.2, 16, 34, 286),
+			key(0.245, 22, -14, 280),
+			key(0.33, 42, -72, 276),
+			key(0.47, 56, -84, 277),
+			key(0.75, 64, -66, 280),
+			key(0.9, 62, -54, 280),
 		},
 		Roll = {
 			key(0, 0, 0, 0),
