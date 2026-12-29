@@ -12,6 +12,7 @@ Read only the ones the task needs.
 | File | Read it when |
 |---|---|
 | `modeling/art-deco.md` | Making Art Deco pillars, trim, sunbursts, signs, or lamps |
+| `modeling/modular-kit.md` | Making walls, floors, corners, doorways, and windows that snap together |
 | `modeling/trees.md` | Making a tree, bush, cloud, coral, or rounded rock |
 | `modeling/weapons.md` | Making a sword, gun, or anything held in the hand |
 

@@ -47,6 +47,7 @@ tall. The rest are our starting points, so check them with an avatar in Studio:
 | Large hall | 60 x 80, 30 high |
 | Wall thickness | 2, or 4 next to terrain water |
 | Stair step | 1 high, 2 deep |
+| Way out of a pit or pool where enemies fight | Steps the full width of the pit (`enemies/moving.md`) |
 | Railing | 3.5 high |
 | Low cover | 3.5 high. Full cover: 7 or more |
 | Table, seat | 3 high, 2 high |
@@ -54,7 +55,7 @@ tall. The rest are our starting points, so check them with an avatar in Studio:
 | Gap between points of interest | 5 to 10 seconds of walking, so 80 to 160 |
 
 Set the Studio snap to 1 stud for walls and floors, 0.25 for props, and 15 degrees for rotation. Build wall and floor
-pieces in multiples of 4, so a kit always lines up.
+pieces in multiples of 4, so a kit always lines up. `modeling/modular-kit.md` has the pieces and how corners fit.
 
 ## A small kit goes a long way
 
@@ -92,6 +93,7 @@ at each step, then close the gaps with a resize-align plugin. Cover both sides w
 - Avoid z-fighting (see `modeling.md`). Walls, sills, and pillars that overlap must not share a
   face: make one slightly thinner, or end it where the other begins. Raise carpets and paths clearly
   above the floor, and give each layer its own height: 0.05 studs apart is enough (ours).
+  For a map built from code, the playtest's `tools/map/check.luau` finds same-plane faces at any angle, closer than 0.015 studs.
 - Reuse the same meshes instead of making near-duplicates. Trees built from many parts add up, so make
   one mesh for a tree that is copied often.
 - For a lamp, use a Neon part plus a `PointLight` with a short range. No script is needed. `lighting.md` has exact

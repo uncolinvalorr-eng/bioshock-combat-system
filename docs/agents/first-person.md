@@ -90,7 +90,8 @@ From our playtest (2026-12-29): walk at 16, sprint at 22, 100 stamina, minus 25 
 
 - **Aim:** attacks go where the camera looks, not only where the body faces. `combat.md` has the check.
 - **Feedback:** you can't see your own body, so a hit on you needs a sound, a short arm jolt, and a mark around
-  the middle of the screen pointing to where it came from ("Hurt mark" in `ui-design/hud.md`). When you land a hit, stop the swing animation for 0.05 seconds.
+  the middle of the screen pointing to where it came from ("Hurt mark" in `ui-design/hud.md`). When you land a hit, pause the swing
+  for 0.06 seconds (`combat/hit-stop-and-shake.md`).
 - **Hurt roll:** when you're hurt, tilt the camera 3 degrees around its Z axis and multiply the tilt by `math.exp(-10 * deltaTime)` each
   frame. A sampled run peaked at 1.8 degrees, at about 20 FPS (our playtest, 2026-12-29). Skip it when
   `GuiService.ReducedMotionEnabled` is on.

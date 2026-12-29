@@ -172,13 +172,15 @@ local function pushAway(
 	push.PrimaryTangentAxis = Vector3.xAxis
 	push.SecondaryTangentAxis = Vector3.zAxis
 	push.PlaneVelocity = Vector2.new(direction.X, direction.Z) * speed
-	push.ForceLimitsEnabled = false
+	push.ForceLimitMode = Enum.ForceLimitMode.Magnitude
+	push.MaxForce = targetRoot.AssemblyMass * 1500
 	push.Parent = targetRoot
 	Debris:AddItem(push, duration)
 end
 ```
 
-`Plane` mode leaves up and down alone, so the target still falls normally.
+`Plane` mode leaves up and down alone, so the target still falls normally. Keep the force limit: without one, the same
+kind of push threw a player 8 studs up in a corner (`combat/dash.md`).
 
 **Check a request** before doing anything. `now` is `os.clock()` on the server:
 

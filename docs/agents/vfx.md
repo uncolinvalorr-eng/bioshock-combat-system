@@ -6,7 +6,7 @@ How to make fire, smoke, fog, and explosions with particles. Read it before addi
 light shafts are in `lighting.md`. Costs are in the `roblox-dev:roblox-performance` skill.
 
 The methods and numbers come from two tutorials, one for fire and smoke and one for bursts, with their
-settings read off the screen. Not tested here yet. Drips and steam are not covered yet. The muzzle flash comes from a
+settings read off the screen. Not tested here yet. Steam is not covered yet. The muzzle flash comes from a
 third tutorial, and its code was run outside Roblox.
 
 ## Parts in their own files
@@ -17,6 +17,7 @@ Read only the ones the task needs.
 |---|---|
 | `vfx/fire-and-fog.md` | Adding fire, a burning object, or smoke in a room |
 | `vfx/bursts.md` | Adding sparks, an explosion, or an impact |
+| `vfx/rain-and-drips.md` | Adding rain outside, or water dripping from a pipe or ceiling |
 | `vfx/weapon-effects.md` | Adding a muzzle flash or a sword hit |
 
 ## Flipbooks

@@ -101,7 +101,13 @@ end
 
 - Leaks: 2 to 3 studs wide, 5 to 8 tall, 0 degrees, top edge at the source. Cracks and damp: 3 to 6 studs, any angle (ours).
 - Mirror a copy by setting `Decal.UVScale` to -1, 1 and `UVOffset` to 1, 0 (calculated from Roblox's description, untested).
-- Stains need images with a see-through background. Uploading them publishes them, so get the person's OK first.
+- **Damp needs no upload (playtest).** Use `Content.fromUri("rbxasset://textures/particles/smoke_main.dds")` with `Color3` (14, 18, 12),
+  stretched to 2.4 to 3.4 wide by 8 to 13 tall under a pipe. Overlap two per spot, 0.02 studs apart.
+- **Don't use plain dark parts as stains.** At 0.45 transparency, their hard edges look like painted rectangles (playtest).
+- **Keep `CanQuery` off**, or bullet holes land on the invisible box (playtest).
+- **Paper (playtest):** a 0.75 x 1 stud part in `SmoothPlastic`, (178, 170, 144). `Fabric` made it look like wood planks. The
+  playtest's papers never overlapped. Where they do, keep each 0.02 studs above the last, like any other layer.
+- Cracks and other detailed stains need images with a see-through background. Uploading publishes them, so get the person's OK first.
 
 ## Check it worked
 

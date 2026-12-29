@@ -27,7 +27,7 @@ The video draws a pattern as bare edges and a geometry nodes group turns them in
 
 1. Draw the line flat, facing front, as `(x, z)` points.
 2. `Mesh to Curve`, then `Curve to Mesh` with a rectangle as its profile. The video starts with a 0.07 m square and tries widths from
-   0.03 to 0.05. In studs, use a `width` of 0.1 to 0.15 (ours).
+   0.03 to 0.05. In studs, use a `width` of 0.1 to 0.15 for trim seen from under 10 studs (ours), and 0.22 or more beyond that (playtest).
 3. **Turn on `Miter Scale`** on `Curve to Mesh`. With it off, a 90 degree corner came out 0.141 wide where it should be 0.2 (measured).
 4. **Set the curve's normal to a fixed direction** (`Set Curve Normal`, mode `Free`, 0, -1, 0). Without it, width and depth swapped
    between upright lines and frames (measured).
@@ -55,7 +55,8 @@ To repeat by hand, put `Array` before `Mirror`, and pick the pillar as the mirro
   at the ends. Check that a font's license allows use in a game.
 - **Street lamp:** a stepped square base, a 16-sided pole (video), a stepped octagonal head, and square lanterns on two arms. Quarter
   rings from a 32-sided cylinder (video) brace the arms.
-- **Lantern glass:** a separate mesh, so it can use `Neon` or `Glass`, with one `PointLight` inside. `lighting/indoors.md` has the light values.
+- **Lantern glass:** a separate mesh, so it can use `Neon` or `Glass`, with one `PointLight` inside. The playtest values are below;
+  `lighting/indoors.md` covers lamps in general.
 
 ## Stop the layers from fighting
 
@@ -70,8 +71,25 @@ rays that crossed the frame at the same depth. So:
 - **After duplicating, look for a copy left in the same place.** Merge by Distance does not find copies in separate objects.
 - Run `z_fights` from `modeling.md` on the parts before joining them.
 
+## Colors and sizes that worked in Studio
+
+From our playtest in a dim hall (one player, one PC, 2026-12-29):
+
+| Thing | Result |
+|---|---|
+| Bronze trim (96, 74, 48) on dark marble (58, 66, 62) | Disappeared |
+| Light metal (140, 114, 74), `Foil`, on the same marble | Use this on dark stone |
+| Chevron arms 0.13 studs thick | Vanished at 15 studs |
+| Chevron arms 0.22 thick, 0.82 long | Clear from about 35 studs |
+| Fronts at depth 1.2 stone, 1.28 chevron, 1.35 strip | No flicker in still screenshots. Not checked while moving |
+| Lantern glass, `Neon` (255, 224, 176) | Burned to flat white |
+| Lantern glass, `Neon` (206, 138, 70) | Turned yellow |
+| Lantern glass, `Neon` (200, 104, 52) | Looked amber. Use this |
+| Light inside it | `PointLight`, `Brightness` 0.6, `Range` 12 |
+
 ## Surfaces
 
+- **Dark metal only shows on light metal.** Directly on dark stone, use the light metal (playtest).
 - **Concrete or stone for the body, metal for the pattern.** The video alternates light and dark metal between neighboring layers, so
   each step reads clearly. Do the same with two materials.
 - **One material per mesh:** join all the stone, all the light metal, and all the dark metal into three meshes.
