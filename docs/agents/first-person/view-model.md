@@ -12,7 +12,7 @@ A `ViewModelSystem` in `Systems/Presentation`, running only on the client.
    `Root`. The arms join it with `Motor6D`s, and an `AnimationController` with an `Animator` plays their animations.
 3. **Every part:** `CanCollide`, `CanQuery`, `CanTouch`, and `CastShadow` off, `Massless` on, and `Anchored` off for all
    but `Root`. The video's pickaxe left a floating shadow because its shadow was still on.
-4. **Color the arms** like the player's own, and copy their sleeves.
+4. **Use the player's own R15 arms**, copied from the character: `first-person/r15-arms.md`. This replaces the plain blocky arms in step 2.
 5. **Move it after the camera**, once per frame (code below).
 6. **Hide the real weapon** from its owner with `LocalTransparencyModifier = 1`. Others still see it.
 7. **Play both animations** from the same function: the view model's on this client, and the body's on the
