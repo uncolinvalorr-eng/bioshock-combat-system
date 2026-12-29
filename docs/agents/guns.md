@@ -27,11 +27,11 @@ Read only the ones the task needs.
 ## How an instant shot works
 
 The game draws an invisible line from the camera and hits the first thing on it. This is called **hitscan**. The
-glowing trail is only decoration, drawn afterwards.
+bullet the player sees is only decoration, drawn afterwards.
 
 1. The client checks that the gun is ready, then plays the kick, the flash, and the sound at once.
 2. It raycasts from the **camera**, so the shot lands where the middle of the screen points.
-3. It draws the trail from the **barrel** to that point.
+3. It flies a bullet from the **barrel** to that point.
 4. It tells the server where the shot started, its direction, and which part it hit, if any.
 5. The server checks the claim, applies the damage, and tells the other clients to draw the shot.
 
@@ -50,11 +50,16 @@ All tested in Studio by one player on one PC, 2026-12-29:
 
 | Effect | Tutorial's value |
 |---|---|
-| Trail | `Beam` between two attachments, on for 0.1 seconds, removed 0.5 later |
+| Trail | `Beam` between two attachments, on for 0.1 seconds, removed 0.5 later. **We fly a bullet instead** |
 | Muzzle flash | `ParticleEmitter:Emit(3)` at the barrel |
 | Light | `SpotLight` at the barrel, `Brightness` to 0 over 0.3 seconds |
 | Bullet hole | Faces along the surface normal, removed after 1 second. Not drawn on characters |
 
+- **Show a bullet that flies, not a line.** The person tried a 0.05-second line and said the guns fired "just lines". Ours is a `Neon`
+  sphere mesh, 0.13 by 0.13 by 0.5 studs, rgb(255, 150, 60), with a 1.4-stud `Beam` fading out behind it, moved each frame in
+  `RunService.PreRender` at **260 studs a second**. A real bullet's speed can't be seen. The hit is still instant, and the hole
+  appears when the bullet lands. The crossbow's bolt flies at 170 and stays in a wall for 10 seconds, 0.35 studs deep.
+  `_Bullets.luau` does both (tested in Studio, 2026-12-29).
 - **Raise bullet holes 0.05 studs** off the wall along the normal, or they flicker against it (z-fighting). Offset each new
   one by another 0.005, so holes on top of each other don't flicker either (ours).
 - **Keep holes for 10 seconds, 30 at most**, and remove the oldest first (ours). One second looks like the wall healed.

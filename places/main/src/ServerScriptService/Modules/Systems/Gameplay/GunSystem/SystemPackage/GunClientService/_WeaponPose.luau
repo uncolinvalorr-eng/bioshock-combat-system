@@ -2,10 +2,12 @@
 -- Turns what a weapon is doing into where its parts and the left hand go.
 
 const GunTypes = require("../GunTypes")
+const getSwingPose = require("./_SwingPose")
 const reloadPose = require("./_ReloadPose")
 
 export type Points = {
 	-- All in the gun's own space, where the right hand is always in one place.
+	RightHand: Vector3,
 	LeftHand: Vector3?,
 	Pivots: { [string]: Vector3 },
 }
@@ -22,12 +24,16 @@ export type Moment = {
 export type WeaponPose = {
 	Gun: CFrame,
 	Hand: Vector3,
+	-- Where the right arm comes from, when not from the usual place.
+	RightShoulder: Vector3?,
 	Parts: { [string]: CFrame },
 	-- How far a bow's string is pulled, from 0 to 1.
 	Draw: number,
 	Hidden: string?,
 }
 
+-- Behind the hand, so the forearm points ahead while swinging.
+const SWING_SHOULDER = Vector3.new(1.1, -1, 1.6)
 -- Where the left hand waits when the weapon needs only one.
 const LOWERED = Vector3.new(-0.7, -1.6, 0)
 const RELOADED: { [GunTypes.Handling]: { Part: string, Grip: Vector3 }? } = {
@@ -48,19 +54,6 @@ local function bump(elapsed: number, wait: number, up: number, down: number): nu
 	return part * part * (3 - 2 * part)
 end
 
--- Back over the shoulder, then down across the view. It lands at 0.2 seconds.
-local function getSwing(elapsed: number, shots: number): CFrame
-	const side = if shots % 2 == 0 then 1 else -1
-	const back = bump(elapsed, 0, 0.12, 0.08)
-	const strike = bump(elapsed, 0.12, 0.1, 0.33)
-	return CFrame.new(-0.35 * strike * side, 0.12 * back - 0.1 * strike, -0.45 * strike)
-		* CFrame.Angles(
-			math.rad(25 * back - 80 * strike),
-			math.rad(-10 * back + 25 * strike) * side,
-			math.rad(-10 * back + 30 * strike) * side
-		)
-end
-
 return function(handling: GunTypes.Handling, points: Points, moment: Moment): WeaponPose
 	const reloaded = RELOADED[handling]
 	const pivot = if reloaded then points.Pivots[reloaded.Part] else nil
@@ -77,6 +70,7 @@ return function(handling: GunTypes.Handling, points: Points, moment: Moment): We
 	parts.Trigger = CFrame.Angles(math.rad(-18) * bump(elapsed, 0, 0.03, 0.12), 0, 0)
 	local draw = 1
 	local hidden: string? = nil
+	local rightShoulder: Vector3? = nil
 	if handling == "Magazine" then
 		parts.Bolt = CFrame.new(0, 0, 0.12 * bump(elapsed, 0, 0.02, 0.06))
 	elseif handling == "Drum" then
@@ -107,8 +101,15 @@ return function(handling: GunTypes.Handling, points: Points, moment: Moment): We
 	elseif handling == "Bottle" then
 		parts.Valve = CFrame.Angles(0, if moment.IsFiring then moment.Time * 6 else 0, 0)
 	elseif handling == "Melee" then
-		-- Held upright, with the head tipped away.
-		gun = getSwing(elapsed, moment.Shots) * CFrame.Angles(math.rad(62), 0, math.rad(12))
+		gun = getSwingPose(elapsed) * CFrame.new(-points.RightHand)
+		rightShoulder = SWING_SHOULDER
 	end
-	return { Gun = gun, Hand = hand, Parts = parts, Draw = draw, Hidden = hidden }
+	return {
+		Gun = gun,
+		Hand = hand,
+		RightShoulder = rightShoulder,
+		Parts = parts,
+		Draw = draw,
+		Hidden = hidden,
+	}
 end

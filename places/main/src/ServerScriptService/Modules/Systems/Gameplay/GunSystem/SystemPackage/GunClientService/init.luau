@@ -1,5 +1,6 @@
 --!strict
 
+const ContentProvider = game:GetService("ContentProvider")
 const Debris = game:GetService("Debris")
 const GuiService = game:GetService("GuiService")
 const Players = game:GetService("Players")
@@ -11,6 +12,7 @@ const Vide = require("@game/ReplicatedStorage/Packages/Vide")
 
 const GunNetwork = require("./GunNetwork")
 const GunTypes = require("./GunTypes")
+const Bullets = require("@self/_Bullets")
 const MuzzleFlash = require("@self/_MuzzleFlash")
 const Recoil = require("@self/_Recoil")
 const getWeaponPose = require("@self/_WeaponPose")
@@ -37,6 +39,8 @@ const LEFT_SHOULDER = Vector3.new(-0.6, -1.6, 0.6)
 const LEFT_ELBOW = Vector3.new(-1, -0.6, 0.2)
 const APPEARANCE_WAIT = 2
 const MAX_HOLES = 30
+-- How long bullet marks and stuck bolts stay.
+const MARK_TIME = 10
 -- What a full lunge does to the view.
 const LUNGE_WIDEN = 6
 const LUNGE_ROLL = math.rad(2)
@@ -184,23 +188,6 @@ function Module:GetLastShotTime(): number
 	return lastShotAt
 end
 
-local function showTrail(from: Vector3, to: Vector3)
-	const length = (to - from).Magnitude
-	const trail = Instance.new("Part")
-	trail.Size = Vector3.new(0.05, 0.05, length)
-	trail.CFrame = CFrame.lookAt(from, to) * CFrame.new(0, 0, -length / 2)
-	trail.Anchored = true
-	trail.Material = Enum.Material.Neon
-	trail.Color = Color3.fromRGB(255, 214, 150)
-	trail.Transparency = 0.5
-	trail.CanCollide = false
-	trail.CanQuery = false
-	trail.CanTouch = false
-	trail.CastShadow = false
-	trail.Parent = effects
-	Debris:AddItem(trail, 0.05)
-end
-
 local function showHole(result: RaycastResult)
 	holeCount += 1
 	const lift = 0.05 + (holeCount % 8) * 0.005
@@ -218,7 +205,7 @@ local function showHole(result: RaycastResult)
 	hole.CastShadow = false
 	hole.Parent = effects
 	table.insert(holes, hole)
-	Debris:AddItem(hole, 10)
+	Debris:AddItem(hole, MARK_TIME)
 	if #holes > MAX_HOLES then
 		const oldest = table.remove(holes, 1)
 		if oldest then
@@ -398,7 +385,7 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 				table.insert(hits, result.Instance)
 			end
 		elseif gun.Attack == "Bullet" then
-			-- The small gun sits close to the eye. Starting the trail at its full-size
+			-- The small gun sits close to the eye. Starting the bullet at its full-size
 			-- distance keeps the same place on screen without filling the view.
 			const muzzle = weapon.Muzzle
 			const from = if muzzle then origin + (muzzle.WorldPosition - origin) / SCALE else origin
@@ -413,10 +400,26 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 				const result = workspace:Raycast(origin, pelletAim * gun.Range, rayParams)
 				if result and getPerson(result) then
 					table.insert(hits, result.Instance)
-				elseif result and not isBody(result.Instance) then
-					showHole(result)
 				end
-				showTrail(from, if result then result.Position else origin + pelletAim * gun.Range)
+				const to = if result then result.Position else origin + pelletAim * gun.Range
+				const wall = if result and not isBody(result.Instance) then result else nil
+				const dart = gun.Model:FindFirstChild("Dart")
+				if dart and dart:IsA("BasePart") then
+					Bullets.fireBolt(
+						dart,
+						from,
+						to,
+						pelletAim,
+						effects,
+						if wall then MARK_TIME else 0
+					)
+				else
+					Bullets.fireBullet(from, to, pelletAim, effects, function()
+						if wall then
+							showHole(wall)
+						end
+					end)
+				end
 			end
 		end
 		if flash and gun.Attack ~= "Spray" then
@@ -638,6 +641,14 @@ function Module:Start()
 	)
 	if config then
 		startGrenades(effects, config.Sounds.Blast)
+		-- Otherwise a weapon is gray for a moment the first time it comes out.
+		const models: { Instance } = {}
+		for _, gun in config.Guns do
+			table.insert(models, gun.Model)
+		end
+		task.spawn(function()
+			ContentProvider:PreloadAsync(models)
+		end)
 	end
 	GunNetwork.HitConfirmed.OnClientEvent:Connect(function()
 		clickSound:Play()
