@@ -1,9 +1,13 @@
 --!strict
 
 const CollectionService = game:GetService("CollectionService")
+const Debris = game:GetService("Debris")
 const Players = game:GetService("Players")
 
 const SpawnNetwork = require("./SpawnNetwork")
+
+-- Seconds a player can't be hurt after spawning.
+const SHIELD_TIME = 3
 
 local Module = {}
 
@@ -21,10 +25,16 @@ end
 local function spawnAsync(player: Player)
 	player:LoadCharacterAsync()
 	player.ReplicationFocus = nil
-	const humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	if not humanoid then
+	const character = player.Character
+	const humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not humanoid then
 		return
 	end
+	const shield = Instance.new("ForceField")
+	-- Its sparkles fill a first-person view.
+	shield.Visible = false
+	shield.Parent = character
+	Debris:AddItem(shield, SHIELD_TIME)
 	humanoid.Died:Once(function()
 		task.wait(Players.RespawnTime)
 		if player.Parent then

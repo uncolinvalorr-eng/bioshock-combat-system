@@ -8,18 +8,41 @@ const EnemyTypes = require("./EnemyTypes")
 const Melee = require("@self/_Melee")
 
 const ENEMY_TAG = "Enemy"
+-- The eyes of a standard R15 avatar are about this far above its root part.
+const EYE_OFFSET = Vector3.new(0, 1.5, 0)
+-- Seconds an enemy keeps walking to where it last saw a player.
+const SEARCH_TIME = 2
 
 local Module = {}
+
+local function canSee(from: Vector3, character: Model, targetRoot: BasePart): boolean
+	const rayParams = RaycastParams.new()
+	const ignored: { Instance } = CollectionService:GetTagged(ENEMY_TAG)
+	table.insert(ignored, character)
+	rayParams.ExcludeInstances = ignored
+	rayParams.RespectCanCollide = true
+	rayParams.IgnoreWater = true
+	const eyes = from + EYE_OFFSET
+	return workspace:Raycast(eyes, targetRoot.Position + EYE_OFFSET - eyes, rayParams) == nil
+end
 
 local function findPlayerNear(position: Vector3, sight: number): BasePart?
 	local best: BasePart? = nil
 	local bestDistance = sight
 	for _, player in Players:GetPlayers() do
-		const humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		const character = player.Character
+		const humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		const root = humanoid and humanoid.RootPart
-		if humanoid and humanoid.Health > 0 and root then
+		-- A player who just spawned has a force field.
+		if
+			character
+			and humanoid
+			and humanoid.Health > 0
+			and root
+			and not character:FindFirstChildOfClass("ForceField")
+		then
 			const distance = (root.Position - position).Magnitude
-			if distance < bestDistance then
+			if distance < bestDistance and canSee(position, character, root) then
 				best, bestDistance = root, distance
 			end
 		end
@@ -50,7 +73,7 @@ local function attackAsync(
 	for _, character in Melee.findTargets(model, aim, stats.HitBox) do
 		const player = Players:GetPlayerFromCharacter(character)
 		const victim = character:FindFirstChildOfClass("Humanoid")
-		if player and victim then
+		if player and victim and not character:FindFirstChildOfClass("ForceField") then
 			victim:TakeDamage(stats.Damage)
 			EnemyNetwork.PlayerHurt:FireClient(player, root.Position)
 		end
@@ -97,6 +120,7 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 		while not isDead do
 			const targetRoot = findPlayerNear(root.Position, stats.Sight)
 			if targetRoot then
+				turnAt = os.clock() + SEARCH_TIME
 				const offset = targetRoot.Position - root.Position
 				if offset.Magnitude > stats.AttackReach then
 					humanoid:MoveTo(targetRoot.Position)
@@ -104,8 +128,9 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 					humanoid:MoveTo(root.Position)
 					attackAsync(model, humanoid, targetRoot, root, stats)
 				end
-			elseif patrol > 0 and os.clock() > turnAt then
-				turnAt = os.clock() + 2 * patrol / humanoid.WalkSpeed
+			elseif os.clock() > turnAt then
+				-- Without a patrol, this walks it back to its post.
+				turnAt = os.clock() + math.max(1, 2 * patrol / humanoid.WalkSpeed)
 				humanoid:MoveTo(spawnPart.Position + Vector3.xAxis * patrol * side)
 				side = -side
 			end

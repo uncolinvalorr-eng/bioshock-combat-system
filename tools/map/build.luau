@@ -18,8 +18,10 @@ local Vector3 = roblox.Vector3
 local OUTPUT = "places/main/src/Workspace/Map.rbxm"
 local LAMP_COLOR = Color3.fromRGB(255, 244, 224)
 local WATER = { Position = Vector3.new(0, -2, -40), Size = Vector3.new(24, 4, 16) }
+-- Farther from the spawn point than an enemy can see (26 studs), so nobody is
+-- attacked on arrival.
 local ENEMY_SPAWNS = {
-	{ Position = Vector3.new(-6, 1, -20), Patrol = 0 },
+	{ Position = Vector3.new(-6, 1, -30), Patrol = 0 },
 	{ Position = Vector3.new(0, 1, -54), Patrol = 7 },
 	{ Position = Vector3.new(6, 1, -61), Patrol = 0 },
 }
