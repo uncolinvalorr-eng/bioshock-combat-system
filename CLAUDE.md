@@ -92,6 +92,11 @@ the staging experience**, and publishing a GitHub release publishes them to prod
 - Each place's `src/ServerScriptService/Tests/Packages/default.project.json` mounts
   `test_packages/roblox_packages` at `Tests.Packages`. Keep it in place.
 
+## UI
+
+UI is built with Vide (`ReplicatedStorage.Packages.Vide`). Read `docs/agents/ui-design.md` before
+designing or changing any player-facing UI: it holds the game's style and the design process.
+
 ## Studio MCP usage
 
 The Studio MCP server uses up the person's Claude usage quickly, so use it sparingly.
