@@ -76,11 +76,11 @@ box("Ceiling", v(-16, 17, -72), v(16, 19, 8), "Concrete", { 58, 60, 56 })
 
 -- Steps down into the water, against the front edge of the pit
 for step = 1, 4 do
-	box("Step", v(-5, -4, -32 - step * 2), v(5, 1 - step * 0.9, -30 - step * 2), "Marble", MARBLE)
+	box("Step", v(-12, -4, -32 - step * 2), v(12, 1 - step * 0.9, -30 - step * 2), "Marble", MARBLE)
 	box(
 		"StepBack",
-		v(-5, -4, -50 + step * 2),
-		v(5, 1 - step * 0.9, -48 + step * 2),
+		v(-12, -4, -50 + step * 2),
+		v(12, 1 - step * 0.9, -48 + step * 2),
 		"Marble",
 		MARBLE
 	)

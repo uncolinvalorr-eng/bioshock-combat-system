@@ -6,14 +6,26 @@ const Players = game:GetService("Players")
 const EnemyNetwork = require("./EnemyNetwork")
 const EnemyTypes = require("./EnemyTypes")
 const Melee = require("@self/_Melee")
+const Ring = require("@self/_Ring")
+const Walker = require("@self/_Walker")
 
 const ENEMY_TAG = "Enemy"
 -- The eyes of a standard R15 avatar are about this far above its root part.
 const EYE_OFFSET = Vector3.new(0, 1.5, 0)
 -- Seconds an enemy keeps walking to where it last saw a player.
-const SEARCH_TIME = 2
+const SEARCH_TIME = 4
+-- Enemies aim to stop this much inside their reach.
+const REACH_MARGIN = 0.5
+-- How close to its own spot an enemy must be to attack. Without this, enemies
+-- that arrive together attack from one clump.
+const SPOT_MARGIN = 2.5
+-- Waiting enemies keep this far apart when there is no room for a ring.
+const ELBOW_ROOM = 4
+const FLAT = Vector3.new(1, 0, 1)
 
 local Module = {}
+
+const rings: { [Player]: Ring.Ring? } = {}
 
 local function canSee(from: Vector3, character: Model, targetRoot: BasePart): boolean
 	const rayParams = RaycastParams.new()
@@ -26,7 +38,8 @@ local function canSee(from: Vector3, character: Model, targetRoot: BasePart): bo
 	return workspace:Raycast(eyes, targetRoot.Position + EYE_OFFSET - eyes, rayParams) == nil
 end
 
-local function findPlayerNear(position: Vector3, sight: number): BasePart?
+local function findPlayerNear(position: Vector3, sight: number): (Player?, BasePart?)
+	local bestPlayer: Player? = nil
 	local best: BasePart? = nil
 	local bestDistance = sight
 	for _, player in Players:GetPlayers() do
@@ -43,11 +56,37 @@ local function findPlayerNear(position: Vector3, sight: number): BasePart?
 		then
 			const distance = (root.Position - position).Magnitude
 			if distance < bestDistance and canSee(position, character, root) then
-				best, bestDistance = root, distance
+				bestPlayer, best, bestDistance = player, root, distance
 			end
 		end
 	end
-	return best
+	return bestPlayer, best
+end
+
+-- One step away from whoever is too close, the player included, else no step.
+local function getRoomierPosition(root: BasePart, playerRoot: BasePart): Vector3
+	const others = { playerRoot }
+	for _, enemy in CollectionService:GetTagged(ENEMY_TAG) do
+		const enemyRoot = enemy:FindFirstChild("HumanoidRootPart")
+		if enemyRoot and enemyRoot ~= root and enemyRoot:IsA("BasePart") then
+			table.insert(others, enemyRoot)
+		end
+	end
+	local nearest: Vector3? = nil
+	local nearestDistance = ELBOW_ROOM
+	for _, other in others do
+		const offset = (root.Position - other.Position) * FLAT
+		if offset.Magnitude > 0.1 and offset.Magnitude < nearestDistance then
+			nearest, nearestDistance = offset, offset.Magnitude
+		end
+	end
+	if nearest then
+		const position = root.Position + nearest.Unit * 2
+		if Walker.isWayClear(root.Position, position) then
+			return position
+		end
+	end
+	return root.Position
 end
 
 local function attackAsync(
@@ -96,13 +135,25 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 	model.Name = "Enemy"
 	const humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	humanoid.WalkSpeed = stats.WalkSpeed
+	-- A swimming enemy can't climb steps out of the water, so it wades.
+	humanoid:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
 	model:AddTag(ENEMY_TAG)
 	model:PivotTo(CFrame.new(spawnPart.Position + Vector3.yAxis * 3) * CFrame.Angles(0, math.pi, 0))
 	model.Parent = workspace
 
 	local isDead = false
+	local target: Player? = nil
+	local function setTarget(newTarget: Player?)
+		const oldRing = target and rings[target]
+		if oldRing and target ~= newTarget then
+			Ring.leaveRing(oldRing, model)
+		end
+		target = newTarget
+	end
+
 	humanoid.Died:Connect(function()
 		isDead = true
+		setTarget(nil)
 		task.wait(stats.RespawnTime)
 		model:Destroy()
 		spawnAsync(spawnPart, stats)
@@ -114,25 +165,58 @@ local function spawnAsync(spawnPart: BasePart, stats: EnemyTypes.EnemyStats)
 	-- The server moves it, so a player standing close can't take over its physics.
 	root:SetNetworkOwner(nil)
 
+	const walker = Walker.newWalker(humanoid, root)
+
+	local function chaseAsync(player: Player, targetRoot: BasePart)
+		const ring = rings[player] or Ring.newRing()
+		rings[player] = ring
+		const attackDistance = stats.AttackReach - REACH_MARGIN
+		const goal = Ring.getRingGoal(
+			ring,
+			model,
+			root.Position,
+			targetRoot.Position,
+			attackDistance,
+			function(from: Vector3, to: Vector3): boolean
+				return Walker.isWayClear(from, to, player.Character)
+			end
+		)
+		const distance = ((targetRoot.Position - root.Position) * FLAT).Magnitude
+		const isInPlace = not goal or ((goal - root.Position) * FLAT).Magnitude < SPOT_MARGIN
+		if Ring.isAttacker(ring, model) and distance <= stats.AttackReach and isInPlace then
+			humanoid:MoveTo(root.Position)
+			attackAsync(model, humanoid, targetRoot, root, stats)
+			Ring.finishAttack(ring, model)
+		elseif goal then
+			Walker.walkAsync(walker, goal, player.Character)
+		elseif Ring.isAttacker(ring, model) then
+			humanoid:MoveTo(root.Position)
+		else
+			humanoid:MoveTo(getRoomierPosition(root, targetRoot))
+		end
+	end
+
 	task.spawn(function()
 		local side = 1
-		local turnAt = 0
+		local lastSeen = root.Position
+		local searchUntil = 0
 		while not isDead do
-			const targetRoot = findPlayerNear(root.Position, stats.Sight)
-			if targetRoot then
-				turnAt = os.clock() + SEARCH_TIME
-				const offset = targetRoot.Position - root.Position
-				if offset.Magnitude > stats.AttackReach then
-					humanoid:MoveTo(targetRoot.Position)
-				else
-					humanoid:MoveTo(root.Position)
-					attackAsync(model, humanoid, targetRoot, root, stats)
-				end
-			elseif os.clock() > turnAt then
+			const player, targetRoot = findPlayerNear(root.Position, stats.Sight)
+			setTarget(player)
+			if player and targetRoot then
+				lastSeen = targetRoot.Position
+				searchUntil = os.clock() + SEARCH_TIME
+				chaseAsync(player, targetRoot)
+			elseif os.clock() < searchUntil then
+				Walker.walkAsync(walker, lastSeen)
+			else
 				-- Without a patrol, this walks it back to its post.
-				turnAt = os.clock() + math.max(1, 2 * patrol / humanoid.WalkSpeed)
-				humanoid:MoveTo(spawnPart.Position + Vector3.xAxis * patrol * side)
-				side = -side
+				const goal = spawnPart.Position + Vector3.xAxis * patrol * side
+				if ((goal - root.Position) * FLAT).Magnitude < 1.5 then
+					side = -side
+				else
+					Walker.walkAsync(walker, goal)
+				end
 			end
 			task.wait(0.15)
 		end
@@ -149,6 +233,12 @@ function Module:RegisterSpawnTag(tag: string, stats: EnemyTypes.EnemyStats)
 			task.spawn(spawnAsync, instance, stats)
 		end
 	end
+end
+
+function Module:Start()
+	Players.PlayerRemoving:Connect(function(player: Player)
+		rings[player] = nil
+	end)
 end
 
 return Module
