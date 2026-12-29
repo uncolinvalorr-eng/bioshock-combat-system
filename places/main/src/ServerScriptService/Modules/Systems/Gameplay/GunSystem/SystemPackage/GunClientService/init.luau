@@ -24,6 +24,10 @@ const OFFSET = CFrame.new(0, -1.2, -1.5)
 const REST = CFrame.new(0.62, 0.62, -0.35)
 -- Puts the notch between the rear sights on the middle of the screen.
 const AIM = CFrame.new(0, 0.965, -0.3)
+-- The left arm while its hand is on the gun.
+const LEFT_SHOULDER = Vector3.new(-0.6, -1.6, 0.6)
+const LEFT_ELBOW = Vector3.new(-1, -0.6, 0.2)
+const APPEARANCE_WAIT = 2
 const MAX_HOLES = 30
 -- What a full lunge does to the view.
 const LUNGE_WIDEN = 6
@@ -49,7 +53,7 @@ local Module = {
 local config: Config? = nil
 local getBob: ((deltaTime: number) -> Vector3)? = nil
 local getLunge: (() -> (number, number))? = nil
-local getHandPose: (() -> (number, CFrame))? = nil
+local getHandPose: (() -> (number, GunTypes.ArmPose?))? = nil
 local leftHand: BasePart? = nil
 local shotSound: Sound
 local clickSound: Sound
@@ -90,10 +94,10 @@ end
 
 --[[
 	Lets something else take the left hand off the gun. The function runs once a
-	frame. It returns how far the hand has left the gun, from 0 to 1, and where it
-	goes, measured like REST. The rotation turns the wrist.
+	frame. It returns how far the hand has left the gun, from 0 to 1, and how the
+	arm is posed.
 ]]
-function Module:SetLeftHandPose(newGetHandPose: () -> (number, CFrame))
+function Module:SetLeftHandPose(newGetHandPose: () -> (number, GunTypes.ArmPose?))
 	getHandPose = newGetHandPose
 end
 
@@ -189,13 +193,38 @@ local function showHole(result: RaycastResult)
 	end
 end
 
+-- The arms copy the player's look, so give it a moment to load.
+local function waitForAppearanceAsync(player: Player)
+	const giveUpAt = os.clock() + APPEARANCE_WAIT
+	while not player:HasAppearanceLoaded() and os.clock() < giveUpAt do
+		task.wait()
+	end
+end
+
+local function mixPoses(
+	from: GunTypes.ArmPose,
+	to: GunTypes.ArmPose,
+	alpha: number
+): GunTypes.ArmPose
+	return {
+		Shoulder = from.Shoulder:Lerp(to.Shoulder, alpha),
+		Hand = from.Hand:Lerp(to.Hand, alpha),
+		Elbow = from.Elbow:Lerp(to.Elbow, alpha),
+		Wrist = from.Wrist:Lerp(to.Wrist, alpha),
+	}
+end
+
 local function start(character: Model, gun: GunTypes.GunStats)
 	const humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	const colors = character:WaitForChild("Body Colors", 5)
 	const skin = if colors and colors:IsA("BodyColors")
 		then colors.RightArmColor3
 		else Color3.fromRGB(204, 160, 130)
-	const view = newGunModel(Color3.fromRGB(88, 82, 72), skin, SCALE)
+	waitForAppearanceAsync(Players.LocalPlayer)
+	if humanoid.Health <= 0 or not character.Parent then
+		return
+	end
+	const view = newGunModel(character, skin, SCALE)
 	view.Model.Parent = workspace.CurrentCamera
 	leftHand = view.LeftHand
 	const flash = MuzzleFlash.newMuzzleFlash(view.Muzzle, gun.Interval)
@@ -328,15 +357,19 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			const kicked = CFrame.new(0, 0, 0.15 * kick)
 				* CFrame.Angles(math.rad(4) * kick * calm, 0, 0)
 			const gunPose = REST:Lerp(AIM, aimAlpha) * kicked * gunMove
-			local handPose = CFrame.new(hand)
-			local raise = 0
+			local left: GunTypes.ArmPose = {
+				Shoulder = LEFT_SHOULDER,
+				Hand = gunPose * hand,
+				Elbow = LEFT_ELBOW,
+				Wrist = CFrame.identity,
+			}
 			if getHandPose then
-				local raised: CFrame
-				raise, raised = getHandPose()
-				const raisedAt = gunPose:PointToObjectSpace(raised.Position)
-				handPose = handPose:Lerp(CFrame.new(raisedAt) * raised.Rotation, raise)
+				const raise, raised = getHandPose()
+				if raised then
+					left = mixPoses(left, raised, raise)
+				end
 			end
-			view.Pose(gunPose, magazine, handPose, raise)
+			view.Pose(gunPose, magazine, left)
 			const base = OFFSET * CFrame.new(bob - Vector3.yAxis * LUNGE_DROP * lunge)
 			view.Model:PivotTo(
 				look

@@ -1,5 +1,11 @@
 --!strict
 
+--[[
+	Where an R15 arm is, in studs from the view's middle. Elbow is the way the
+	elbow points, which also turns the palm. Wrist bends the hand on the arm.
+]]
+export type ArmPose = { Shoulder: Vector3, Hand: Vector3, Elbow: Vector3, Wrist: CFrame }
+
 export type GunStats = {
 	Name: string,
 	Magazine: number,

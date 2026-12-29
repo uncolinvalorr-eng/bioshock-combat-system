@@ -1,5 +1,11 @@
 --!strict
 
+--[[
+	Where an R15 arm is, in studs from the view's middle. Elbow is the way the
+	elbow points, which also turns the palm. Wrist bends the hand on the arm.
+]]
+export type ArmPose = { Shoulder: Vector3, Hand: Vector3, Elbow: Vector3, Wrist: CFrame }
+
 export type PowerStats = {
 	Energy: number,
 	-- Seconds between casts.
@@ -33,7 +39,7 @@ export type HandAnimation = {
 	Idle: number,
 	-- Where the hand is, some seconds after the gesture started. It carries on
 	-- into the idle.
-	GetPose: (gesture: Gesture, elapsed: number) -> CFrame,
+	GetPose: (gesture: Gesture, elapsed: number) -> ArmPose,
 }
 
 return {}

@@ -1,23 +1,21 @@
 --!strict
--- Two blocky arms and a machine gun, built from plain parts. Forward is -Z.
+-- The player's own arms and a machine gun built from plain parts. Forward is -Z.
+
+const GunTypes = require("../GunTypes")
+const newArm = require("./_Arm")
 
 export type GunModel = {
 	Model: Model,
 	Muzzle: Attachment,
 	LeftHand: BasePart,
-	Pose: (gun: CFrame, magazine: CFrame, leftHand: CFrame, raise: number) -> (),
+	Pose: (gun: CFrame, magazine: CFrame, left: GunTypes.ArmPose) -> (),
 }
 
 const DARK = Color3.fromRGB(92, 96, 102)
 const BRASS = Color3.fromRGB(158, 118, 62)
 const WOOD = Color3.fromRGB(88, 54, 34)
-const ARM_LENGTH = 1.7
-const HAND_SIZE = 0.42
-const WRIST_GAP = 0.24
-const WRIST_SIZE = 0.38
-const RIGHT_ELBOW = Vector3.new(1.25, -0.75, 1.15)
-const LEFT_ELBOW = Vector3.new(-0.75, -0.95, 0.75)
-const RAISED_ELBOW = Vector3.new(-1.5, -0.95, 0.75)
+const RIGHT_SHOULDER = Vector3.new(1.3, -1.3, 1.2)
+const RIGHT_ELBOW = Vector3.new(0.6, -1, 0.3)
 const RIGHT_HAND = Vector3.new(0, -0.38, 0.36)
 
 local function newPart(name: string, size: Vector3, material: Enum.Material, color: Color3): Part
@@ -87,7 +85,7 @@ local function newFlash(muzzle: Attachment)
 	light.Parent = muzzle
 end
 
-return function(sleeve: Color3, skin: Color3, scale: number): GunModel
+return function(character: Model, skin: Color3, scale: number): GunModel
 	const model = Instance.new("Model")
 	model.Name = "ViewModel"
 	const root = newPart("Root", Vector3.one * 0.1, Enum.Material.SmoothPlastic, DARK)
@@ -221,67 +219,52 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 	magazine.Parent = model
 	const magazineJoint = join(receiver, magazine, CFrame.identity)
 
-	local function addArm(name: string): (Motor6D, BasePart, Motor6D)
-		const arm =
-			newPart(name, Vector3.new(0.5, 0.5, ARM_LENGTH), Enum.Material.SmoothPlastic, sleeve)
-		arm.Parent = model
-		const hand =
-			newPart(`{name}Hand`, Vector3.one * HAND_SIZE, Enum.Material.SmoothPlastic, skin)
-		hand.Parent = model
-		const wrist = join(arm, hand, CFrame.new(0, 0, -ARM_LENGTH / 2 - 0.1))
-		-- Fills the gap that opens behind the hand when the wrist bends.
-		const ball =
-			newPart(`{name}Wrist`, Vector3.one * WRIST_SIZE, Enum.Material.SmoothPlastic, skin)
-		ball.Shape = Enum.PartType.Ball
-		ball.Parent = model
-		join(hand, ball, CFrame.new(0, 0, HAND_SIZE / 2))
-		return join(root, arm, CFrame.identity), hand, wrist
-	end
-	const rightArm = addArm("RightArm")
-	const leftArm, leftHandPart, leftWrist = addArm("LeftArm")
-
 	const muzzle = Instance.new("Attachment")
 	muzzle.Name = "Muzzle"
 	muzzle.Position = Vector3.new(0, 0.05, -1.42)
 	muzzle.Parent = receiver
 	newFlash(muzzle)
 
-	-- Keeps the gun readable in dark rooms without lighting the room itself.
-	const fill = Instance.new("PointLight")
-	fill.Name = "Fill"
-	fill.Brightness = 0.35
-	fill.Range = 4
-	fill.Color = Color3.fromRGB(200, 215, 220)
-	fill.Parent = root
-
 	model:ScaleTo(scale)
-	-- Read after scaling, which moves the joints too.
-	const wristRest = leftWrist.C0
+
+	-- A Humanoid is what draws the player's shirt on the arms.
+	const arms = Instance.new("Model")
+	arms.Name = "Arms"
+	const humanoid = Instance.new("Humanoid")
+	humanoid.RigType = Enum.HumanoidRigType.R15
+	humanoid.RequiresNeck = false
+	humanoid.EvaluateStateMachine = false
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.Parent = arms
+	for _, child in character:GetChildren() do
+		if child:IsA("Shirt") or child:IsA("BodyColors") then
+			const copy: Instance = (child :: Instance):Clone()
+			copy.Parent = arms
+		end
+	end
+	const rightArm = newArm("Right", character, root, arms, skin, scale)
+	const leftArm = newArm("Left", character, root, arms, skin, scale)
+	arms.Parent = model
 
 	local function place(joint: Motor6D, cframe: CFrame)
 		joint.C0 = cframe.Rotation + cframe.Position * scale
-	end
-	-- The arm keeps its length and points from the elbow to the hand.
-	local function reach(joint: Motor6D, elbow: Vector3, hand: Vector3)
-		place(joint, CFrame.lookAt(hand, hand * 2 - elbow) * CFrame.new(0, 0, ARM_LENGTH / 2 + 0.1))
 	end
 
 	return {
 		Model = model,
 		Muzzle = muzzle,
-		LeftHand = leftHandPart,
-		-- The left hand's rotation turns the wrist, on top of the arm's direction.
-		-- The elbow swings out as the hand leaves the gun.
-		Pose = function(gun: CFrame, magazineOffset: CFrame, leftHand: CFrame, raise: number)
+		LeftHand = leftArm.Hand,
+		Pose = function(gun: CFrame, magazineOffset: CFrame, left: GunTypes.ArmPose)
 			place(gunJoint, gun)
 			place(magazineJoint, CFrame.new(0, -0.38, -0.15) * magazineOffset)
-			reach(rightArm, RIGHT_ELBOW, gun * RIGHT_HAND)
-			reach(leftArm, LEFT_ELBOW:Lerp(RAISED_ELBOW, raise), gun * leftHand.Position)
-			-- Bends at the back of the hand, a little further out, so the forearm
-			-- doesn't cut into it.
-			const back = CFrame.new(0, 0, HAND_SIZE / 2 * scale)
-			const out = CFrame.new(0, 0, -WRIST_GAP * raise * scale)
-			leftWrist.C0 = wristRest * out * back * leftHand.Rotation * back:Inverse()
+			rightArm.Pose({
+				Shoulder = RIGHT_SHOULDER,
+				Hand = gun * RIGHT_HAND,
+				Elbow = RIGHT_ELBOW,
+				Wrist = CFrame.identity,
+			})
+			leftArm.Pose(left)
 		end,
 	}
 end

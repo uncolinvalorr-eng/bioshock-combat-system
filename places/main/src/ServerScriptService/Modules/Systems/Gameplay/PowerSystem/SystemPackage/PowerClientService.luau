@@ -95,13 +95,14 @@ function Module:IsCasting(): boolean
 end
 
 --[[
-	Returns how far the casting hand has left the gun, from 0 to 1, and its pose.
+	Returns how far the casting hand has left the gun, from 0 to 1, and the pose
+	of its arm while it has.
 ]]
-function Module:GetHandPose(): (number, CFrame)
+function Module:GetHandPose(): (number, PowerTypes.ArmPose?)
 	const power = if selected then powers[selected] else nil
 	const now = os.clock()
 	if not power or now >= lowerAt + DROP_TIME then
-		return 0, CFrame.identity
+		return 0, nil
 	end
 	const up = math.clamp((now - raisedAt) / getRaiseTime(gesture), 0, 1)
 	const down = math.clamp((now - lowerAt) / DROP_TIME, 0, 1)

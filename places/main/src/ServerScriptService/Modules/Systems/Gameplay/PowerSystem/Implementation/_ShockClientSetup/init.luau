@@ -18,6 +18,7 @@ const PowerTypes = require("../SystemPackage/PowerTypes")
 const ShockHand = require("@self/_ShockHand")
 const flashPalm = require("@self/_PalmFlash")
 const newHandSparks = require("@self/_HandSparks")
+const playBodyCast = require("@self/_BodyCast")
 const playBoltAsync = require("@self/_Bolt")
 
 -- The glow comes and goes slowly, less than once a second.
@@ -73,6 +74,9 @@ local function show(caster: Player, shown: PowerTypes.Shown)
 		IsLively = not GuiService.ReducedMotionEnabled,
 	}
 	playSound(from)
+	if caster.Character then
+		playBodyCast(caster.Character)
+	end
 	const hand = GunClientService:GetLeftHand()
 	if hand and caster == Players.LocalPlayer then
 		flashPalm(hand, GunClientService.ArmScale, options.IsLively)
@@ -89,7 +93,7 @@ function Module:Init()
 	PowerClientService:AddBlocker(function(): boolean
 		return GunClientService:IsReloading()
 	end)
-	GunClientService:SetLeftHandPose(function(): (number, CFrame)
+	GunClientService:SetLeftHandPose(function(): (number, PowerTypes.ArmPose?)
 		-- The gun needs both hands for these.
 		if GunClientService:IsReloading() or GunClientService.IsAiming() then
 			PowerClientService:Lower()

@@ -24,7 +24,8 @@ return function(hand: BasePart, scale: number, isLively: boolean)
 	const weld = Instance.new("Weld")
 	weld.Part0 = hand
 	weld.Part1 = ball
-	weld.C0 = CFrame.new(0, 0, -REACH * scale)
+	-- Off the end of the hand, which is its bottom on an R15 rig.
+	weld.C0 = CFrame.new(0, -REACH * scale, 0)
 	weld.Parent = ball
 	ball.Parent = hand
 	Debris:AddItem(ball, LIFE)

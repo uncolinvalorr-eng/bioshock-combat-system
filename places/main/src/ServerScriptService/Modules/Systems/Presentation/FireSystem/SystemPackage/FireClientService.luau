@@ -9,6 +9,9 @@ const LIGHT_BRIGHTNESS = 2
 const FLICKER = 0.6
 const FLICKER_SPEED = 5
 const FLICKER_DISTANCE = 80
+-- Each change makes Roblox work out the light around the fire again, so it
+-- changes 12 times a second instead of every frame.
+const FLICKER_STEP = 1 / 12
 
 type FireConfig = {
 	-- Put on the layers a fire still reads without.
@@ -96,16 +99,20 @@ local function addFire(attachment: Attachment, scale: number, config: FireConfig
 	return light
 end
 
+local flickerAt = 0
+
 local function flicker()
-	if GuiService.ReducedMotionEnabled then
+	const now = os.clock()
+	if GuiService.ReducedMotionEnabled or now < flickerAt then
 		return
 	end
+	flickerAt = now + FLICKER_STEP
 	const eye = workspace.CurrentCamera.CFrame.Position
 	for source, light in lights do
 		const position = (source :: BasePart).Position
 		if (position - eye).Magnitude < FLICKER_DISTANCE then
 			-- The position keeps two fires from flickering together.
-			const noise = math.noise(os.clock() * FLICKER_SPEED, position.X, position.Z)
+			const noise = math.noise(now * FLICKER_SPEED, position.X, position.Z)
 			light.Brightness = LIGHT_BRIGHTNESS + FLICKER * noise
 		end
 	end

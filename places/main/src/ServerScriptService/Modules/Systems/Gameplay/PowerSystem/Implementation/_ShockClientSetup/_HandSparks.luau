@@ -6,7 +6,8 @@ const ARCS = 3
 const POINTS = 4
 -- Slower than the bolt. The arcs are thin and don't light the room.
 const RESHAPE = 0.09
-const HALF_HAND = 0.23
+-- How far up the forearm they reach, in hand widths.
+const REACH = 0.45
 const WIDTH = 0.018
 
 type Arc = { Points: { Attachment }, Beams: { Beam } }
@@ -17,15 +18,18 @@ export type HandSparks = {
 
 const random = Random.new()
 
--- A random spot on the outside of the hand.
-local function getSpot(half: number): Vector3
+-- A random spot on the outside of a cube 2 studs wide.
+local function getSpot(): Vector3
 	const direction = random:NextUnitVector()
 	const longest = math.max(math.abs(direction.X), math.abs(direction.Y), math.abs(direction.Z))
-	return direction / longest * half
+	return direction / longest
 end
 
 local function newHandSparks(hand: BasePart, scale: number, arcCount: number): HandSparks
-	const half = HALF_HAND * scale
+	-- A box around the hand and the end of the forearm, which is above it.
+	const up = hand.Size.X * REACH
+	const half = hand.Size / 2 * 1.06 + Vector3.yAxis * up / 2
+	const middle = Vector3.yAxis * up / 2
 	const arcs: { Arc } = {}
 	for _ = 1, math.min(arcCount, ARCS) do
 		const arc: Arc = { Points = {}, Beams = {} }
@@ -65,7 +69,9 @@ local function newHandSparks(hand: BasePart, scale: number, arcCount: number): H
 		Update = function(strength: number, isLively: boolean)
 			const isOn = strength > 0.05
 			-- Steady, because a light that flickers with the arcs would flash.
-			light.Brightness = 0.6 * strength
+			-- It also changes in steps, because each change makes Roblox work out the
+			-- light around it again.
+			light.Brightness = 0.6 * math.round(strength * 4) / 4
 			const now = os.clock()
 			const shouldReshape = isOn and now >= reshapeAt
 			if shouldReshape then
@@ -73,7 +79,7 @@ local function newHandSparks(hand: BasePart, scale: number, arcCount: number): H
 			end
 			for _, arc in arcs do
 				if shouldReshape then
-					const from, to = getSpot(half), getSpot(half)
+					const from, to = getSpot(), getSpot()
 					for index, point in arc.Points do
 						const straight = from:Lerp(to, (index - 1) / (POINTS - 1))
 						-- Pushed out to the surface, so no arc runs through the hand.
@@ -81,10 +87,10 @@ local function newHandSparks(hand: BasePart, scale: number, arcCount: number): H
 							math.abs(straight.X),
 							math.abs(straight.Y),
 							math.abs(straight.Z),
-							half * 0.1
+							0.1
 						)
-						const jitter = random:NextNumber(1, 1.25)
-						point.Position = straight / longest * half * jitter
+						const jitter = random:NextNumber(1, 1.2)
+						point.Position = middle + straight / longest * half * jitter
 					end
 				end
 				for _, beam in arc.Beams do
