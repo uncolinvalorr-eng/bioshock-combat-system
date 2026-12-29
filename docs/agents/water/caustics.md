@@ -37,7 +37,7 @@ repeat this with a lamp.
 
 ## Making the image
 
-This draws our own tileable image, so no one else's art is needed. Run it with Blender (`modeling.md` has the command).
+This draws our own tileable image, so no one else's art is needed. Run it with Blender (`modeling/scripted.md` has the command).
 
 ```python
 import bpy, sys

@@ -48,7 +48,7 @@ The video works in meters beside a human figure. Ours keep its proportions and f
 
 ## Script
 
-1 unit is 1 stud. Export each piece with `finish_and_export` from `modeling.md`, with a `width` of 0.05 or less, so the seams stay tight.
+1 unit is 1 stud. Export each piece with `finish_and_export` from `modeling/scripted.md`, with a `width` of 0.05 or less, so the seams stay tight.
 
 ```python
 import bpy, bmesh, math

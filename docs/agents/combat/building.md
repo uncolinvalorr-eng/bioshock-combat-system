@@ -67,7 +67,8 @@ From our playtest (Studio, one player, one PC, 2026-12-29, about 20 FPS). An R15
 |---|---|
 | Stops at | 6.5 studs from the player, root to root. Measured 6.2 from the camera |
 | Hit box, full size X, Y, Z in studs | 4, 5, 8 |
-| Wind-up, from the arm rising to the hit | 0.6 seconds |
+| Wind-up, from the arm rising to the start of the strike | 0.8 seconds |
+| Hit check after the wind-up | 0.1 seconds for the arm to come down, plus the player's ping, 0.2 at most |
 | Arm raise | 165 degrees |
 | Recovery before it moves or attacks again | 0.9 seconds |
 
@@ -75,6 +76,34 @@ From our playtest (Studio, one player, one PC, 2026-12-29, about 20 FPS). An R15
 - **The hit box has to reach past the stopping distance.** 8 is 1.5 studs more than 6.5, so standing still means being hit, while
   backing off 3 studs during the wind-up avoids it (calculated for a box that starts at the enemy's root, untested).
 - **Check:** stand still and take a screenshot 0.5 seconds into the wind-up. The enemy's head and raised hand should both be in view.
+
+#### How long a wind-up must be
+
+**Wind-up = the reaction you want to allow + 0.4 seconds.** We dashed out of swings after a fixed reaction time and counted the hits (Studio, one
+player, 2026-12-29):
+
+| Reaction | Wind-up 0.6 | Wind-up 0.8 |
+|---|---|---|
+| None, stood still | 5 of 5 hit | 6 of 6 hit |
+| 0.2 seconds | 0 of 5 | |
+| 0.3 | 3 of 10 | |
+| 0.4 | 5 of 5 | 0 of 12 |
+| 0.6 | | 6 of 6 |
+
+- Allow 0.4 seconds for a young player. 0.8 is fair to them and still punishes a slow one.
+- **The delay before the check is needed too.** With a wind-up of 0.6 and the check right at its end, a dash after 0.3 seconds was hit 5 times out of 5.
+- The reason: the server saw the player move 0.55 to 0.65 seconds after the wind-up began. That's about 0.3 seconds on top of the reaction, even in Studio, where
+  `GetNetworkPing` reads 0.0005. So the ping alone doesn't tell you the delay.
+
+```lua
+const STRIKE_TIME = 0.1
+const MAX_DELAY = 0.2
+
+-- Call after the wind-up. Then find the targets.
+local function waitForStrikeAsync(player: Player)
+	task.wait(STRIKE_TIME + math.min(player:GetNetworkPing(), MAX_DELAY))
+end
+```
 
 ### Code for the hard parts (ours)
 

@@ -4,7 +4,7 @@ Part of `enemies.md`. Read that first for what applies to every part.
 
 How several enemies share one player without crowding into one spot. It uses `enemies/moving.md`. No video we've watched so far covers this, so the
 method is ours. The code is copied from the playable test, where it works (Studio, one player who stood still, 4 enemies, 2026-12-29).
-Two players, 7 or more enemies, and a moving player are untested.
+Two players and a moving player are untested.
 
 Each player has a ring of 6 spots, 60 degrees apart. An enemy claims the closest free spot with a clear way to it and walks there, not to the player.
 Two may attack at once, and the rest wait farther out.
@@ -291,6 +291,9 @@ first 5 seconds:
 | In the pool | 2.1 | 8 of 480 | 13 of 16 |
 
 - There were never more than 2 swinging at once.
+- **8 enemies:** smallest gap 2.6, 20 of 2,688 samples under 3 studs, never more than 2 swinging. Two of them never got a turn in 16 seconds, because the ring has
+  6 spots. Send 6 at most at one player.
+- These runs had a 0.6 second wind-up. It's 0.8 now, so expect fewer swings in the same time.
 - **Four bodies don't fit in a space 5.7 studs deep.** Code can't fix that. Leave 12 studs or more behind a counter where a group should fight (ours), or send fewer enemies.
 
 ## Check it worked

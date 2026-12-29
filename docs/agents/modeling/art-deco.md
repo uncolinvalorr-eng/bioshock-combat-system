@@ -69,7 +69,7 @@ rays that crossed the frame at the same depth. So:
 - **End the body inside the cap and base.** Our first body was as tall as the whole pillar, so its top lay on the cap's top. Now it
   stops 0.1 short at each end. The stepped blocks also shared a bottom face, so each now starts 0.03 higher (both found by `z_fights`).
 - **After duplicating, look for a copy left in the same place.** Merge by Distance does not find copies in separate objects.
-- Run `z_fights` from `modeling.md` on the parts before joining them.
+- Run `z_fights` from `modeling/z-fight-check.md` on the parts before joining them.
 
 ## Colors and sizes that worked in Studio
 

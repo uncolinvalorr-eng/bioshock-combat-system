@@ -13,8 +13,11 @@ Read only the ones the task needs.
 |---|---|
 | `modeling/art-deco.md` | Making Art Deco pillars, trim, sunbursts, signs, or lamps |
 | `modeling/modular-kit.md` | Making walls, floors, corners, doorways, and windows that snap together |
+| `modeling/palette.md` | Coloring simple props with one shared image of swatches |
+| `modeling/scripted.md` | Running Blender from a script, or exporting a mesh. Has the export code |
 | `modeling/trees.md` | Making a tree, bush, cloud, coral, or rounded rock |
 | `modeling/weapons.md` | Making a sword, gun, or anything held in the hand |
+| `modeling/z-fight-check.md` | Every model is finished, before its parts are joined |
 
 ## Roblox limits
 
@@ -77,46 +80,7 @@ Two surfaces in the same place flicker as the camera moves. It is worse from far
   faces of different pieces that point the same way less than about 0.01 studs apart, ignoring
   hidden ones. Then look while moving the camera.
 
-Checked in Blender 5.3. It compares objects with each other, not faces inside one object, so run it before joining
-the parts. An empty list means it's clean. Where it finds something, move or sink one of the two by 0.02 or more:
-
-```python
-import bpy
-from mathutils.bvhtree import BVHTree
-
-def z_fights(objects, gap=0.01, parallel=0.97):
-    """Faces of different objects that point the same way and almost touch."""
-    parts = []
-    for o in objects:
-        m = o.matrix_world; n = m.to_3x3().inverted().transposed()
-        points = [m @ v.co for v in o.data.vertices]
-        polys = [tuple(p.vertices) for p in o.data.polygons]
-        faces = [(m @ p.center, (n @ p.normal).normalized()) for p in o.data.polygons]
-        parts.append((o.name, faces, BVHTree.FromPolygons(points, polys)))
-    bad = []
-    for name, faces, _ in parts:
-        for other, _, tree in parts:
-            if other == name:
-                continue
-            for center, normal in faces:
-                hit, hit_normal, _, distance = tree.find_nearest(center, gap)
-                if hit and normal.dot(hit_normal) > parallel:
-                    bad.append((name, other, tuple(center), distance))
-    return bad
-```
-
-## Coloring with one palette image
-
-For simple props, use one small image of color swatches in place of a texture per model.
-
-- Give the mesh one material with the palette as its color. Select the faces of one part, unwrap
-  them (Project from View is enough), shrink the result to almost a point, and place it in the middle
-  of a swatch. Repeat for each part.
-- Keep away from swatch edges, where neighboring colors bleed in.
-- Swatches with a gradient give a cheap light-to-dark fade: leave the unwrap tall instead of tiny.
-- Share the palette between all props. That keeps colors matching and saves memory. Make our own
-  palette once the game's style is chosen.
-- Join the parts into one mesh for this. Keep them separate only if Studio will color each one.
+**Run the check in `modeling/z-fight-check.md` on every model,** before joining its parts.
 
 ## Subdivision is not for the export
 
@@ -124,49 +88,6 @@ The tutorials this came from finish with a level 2 subdivision, which multiplies
 about 16. For the game, export the low version with one-segment bevels and smooth shading by
 angle. When a hero prop needs more, bake the subdivided version into a normal map for a
 `SurfaceAppearance`.
-
-## Scripted modeling
-
-Blender 5.3 is at `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`, and runs without
-a window: `blender.exe -b --factory-startup -P script.py -- <output folder>`. This suits hard shapes
-such as pipes, valves, machines, weapons, and building pieces. Characters, creatures, and cloth
-need an artist.
-
-- Select the object and make it active before `shade_smooth_by_angle`, or it silently does
-  nothing.
-- After exporting, print the triangle count and the number of non-manifold edges (must be 0), and
-  render an image and look at it. Clean numbers don't mean it looks right.
-- Hard edges and export, tested in Blender 5.3. `o` is the mesh:
-
-```python
-import bpy, bmesh, math
-
-def finish_and_export(o, path, width=0.03):
-    """Bevel edges sharper than 50 degrees, smooth, triangulate, and export FBX."""
-    bpy.ops.object.select_all(action='DESELECT')
-    o.select_set(True); bpy.context.view_layer.objects.active = o
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-
-    o.data.attributes.new('bevel_weight_edge', 'FLOAT', 'EDGE')
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    weight = bm.edges.layers.float['bevel_weight_edge']
-    for e in bm.edges:
-        if e.is_manifold and e.calc_face_angle() > math.radians(50):
-            e[weight] = 1.0
-    bm.to_mesh(o.data); bm.free()
-
-    b = o.modifiers.new('Bevel', 'BEVEL')
-    b.limit_method = 'WEIGHT'; b.segments = 1; b.width = width; b.miter_outer = 'MITER_ARC'
-    o.modifiers.new('Triangulate', 'TRIANGULATE')
-    bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
-
-    bpy.ops.export_scene.fbx(filepath=path, use_selection=True, object_types={'MESH'},
-        apply_scale_options='FBX_SCALE_UNITS', path_mode='COPY', embed_textures=True,
-        add_leaf_bones=False, bake_anim=False, mesh_smooth_type='FACE')
-```
-
-- For a skinned or animated mesh, use `object_types={'MESH', 'ARMATURE'}`, and `bake_anim=True` only when it
-  carries an animation.
 
 ## In Studio
 

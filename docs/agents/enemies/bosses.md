@@ -45,9 +45,9 @@ are ours. The code passed 14 checks outside Roblox, and has not run in a Studio 
   second x 0.5 x 90 seconds = 4,500. The video's 1,000 would last 10 seconds of steady fire.
 - **Players with guns stay far away.** Give the boss one attack that reaches them, such as a thrown object or a charge, or they
   shoot it from a doorway for free.
-- **Heavy wind-up 1.0 seconds, normal 0.6.** `combat/building.md` has the normal one, tested on a small enemy.
+- **Heavy wind-up 1.0 seconds, normal 0.8.** `combat/building.md` has the normal one, tested on a small enemy. At 0.6, nobody could dodge in time.
 - **Holding a block, and what a parry looks like,** are in `combat/block-and-parry.md`.
-- **Parry window 0.3 seconds.** 0.6 is as long as our whole wind-up, so pressing at any time would work.
+- **Parry window 0.3 seconds.** With 0.6, pressing at almost any time in our 0.8 second wind-up would work.
 - **Never two heavy attacks in a row.**
 - **In first person, players can't see their feet.** Show a slam's danger area on the floor for the whole wind-up, and add a sound that
   starts with it.
@@ -148,7 +148,8 @@ end
 ```
 
 - Start each player at `{ BlockedAt = -math.huge, DodgedAt = -math.huge }`.
-- **Lag:** a player's block reaches the server late, by about half their ping. Wait 0.1 seconds after the hit moment before calling `judge`, and
+- **Lag:** a player's press reaches the server late. For a dash we measured about 0.3 seconds, even in Studio (`combat/building.md`), so the numbers here are probably too small.
+  Measure a block the same way. To start, wait 0.1 seconds plus `math.min(player:GetNetworkPing(), 0.2)` after the hit moment before calling `judge`, and
   widen both windows by 0.1 (ours, untested).
 - Check for walls between the boss and the player too, with `canSee` from `enemies.md`. The video doesn't, so its slam hits through pillars.
 

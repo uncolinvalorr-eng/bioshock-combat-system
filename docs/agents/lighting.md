@@ -14,6 +14,8 @@ Read only the ones the task needs.
 | File | Read it when |
 |---|---|
 | `lighting/indoors.md` | Lighting any room, corridor, or window, or adding light shafts and dust |
+| `lighting/outdoors.md` | Lighting an outdoor scene by day or by night. Has starting values for `Lighting` and each effect |
+| `lighting/project-file.md` | Putting `Lighting` in the Rojo project, or the light looks wrong when a place opens |
 
 ## Look
 
@@ -80,29 +82,6 @@ as the lighting. Go in this order, because each step changes how the next one lo
 
 After each step, toggle the effect off and on. If the scene looks better without it, remove it.
 
-## Starting values
-
-From a tutorial's overcast late-afternoon outdoor scene. They are a starting point for that kind of
-scene, not a preset: retune them for each place.
-
-| Object | Values |
-|---|---|
-| `Lighting` | `Brightness` 4.5, `Ambient` 52, 52, 62, `OutdoorAmbient` 59, 60, 70, `ColorShift_Top` 197, 193, 154, `EnvironmentDiffuseScale` 0.21, `EnvironmentSpecularScale` 0.76, `ShadowSoftness` 0.2, `ClockTime` 16.08 |
-| `Atmosphere` | `Density` 0.2 to 0.3, `Offset`, `Haze`, and `Glare` 0 |
-| `ColorCorrectionEffect` | `Contrast` 0.1, `Saturation` -0.1, `TintColor` 255, 254, 246 |
-| `BloomEffect` | `Intensity` 0.1, `Size` 7, `Threshold` 0.4 |
-| `DepthOfFieldEffect` | `FarIntensity` 0.26, `FocusDistance` 275, `InFocusRadius` 50, `NearIntensity` 0 |
-
-## Night outside
-
-Day settings with `ClockTime` moved past 18 come out far too dark to play. Raise `Ambient` and make it
-bluer, change `ColorShift_Top` from warm to pale blue, and raise `EnvironmentDiffuseScale` a little.
-Hide the distance with more `Atmosphere` `Density`, not with blackness, and ease the contrast back.
-
-Starting values (ours, not tested): `ClockTime` 0, `Brightness` 2, `Ambient` 60, 70, 95, `OutdoorAmbient`
-70, 82, 110, `ColorShift_Top` 170, 190, 225, `EnvironmentDiffuseScale` 0.35, `Atmosphere.Density` 0.38, and
-`ColorCorrectionEffect.Contrast` 0.05.
-
 ## Combat comes first
 
 - Players must see enemies and attacks in the darkest corner and against the brightest sky. Raise
@@ -115,61 +94,8 @@ Starting values (ours, not tested): `ClockTime` 0, `Brightness` 2, `Ambient` 60,
 
 ## In this project
 
-`Lighting` is not in `places/main/default.project.json`, so changes made in Studio stay out of Git.
-When the look is chosen, add `Lighting` to the project and keep its values in files. In JSON, colors go from 0 to
-1, so divide each 0 to 255 number by 255. This is the outdoor scene from "Starting values", next to `Workspace`
-in `tree`:
-
-```json
-"Lighting": {
-  "$className": "Lighting",
-  "$properties": {
-    "Technology": "Future",
-    "LightingStyle": "Realistic",
-    "PrioritizeLightingQuality": true,
-    "Brightness": 4.5,
-    "Ambient": [0.204, 0.204, 0.243],
-    "OutdoorAmbient": [0.231, 0.235, 0.275],
-    "ColorShift_Top": [0.773, 0.757, 0.604],
-    "EnvironmentDiffuseScale": 0.21,
-    "EnvironmentSpecularScale": 0.76,
-    "ShadowSoftness": 0.2,
-    "ClockTime": 16.08
-  },
-  "Atmosphere": {
-    "$className": "Atmosphere",
-    "$properties": { "Density": 0.25, "Offset": 0, "Haze": 0, "Glare": 0 }
-  },
-  "ColorCorrection": {
-    "$className": "ColorCorrectionEffect",
-    "$properties": { "Contrast": 0.1, "Saturation": -0.1, "TintColor": [1, 0.996, 0.965] }
-  },
-  "Bloom": {
-    "$className": "BloomEffect",
-    "$properties": { "Intensity": 0.1, "Size": 7, "Threshold": 0.4 }
-  },
-  "DepthOfField": {
-    "$className": "DepthOfFieldEffect",
-    "$properties": {
-      "FarIntensity": 0.26,
-      "FocusDistance": 275,
-      "InFocusRadius": 50,
-      "NearIntensity": 0
-    }
-  }
-}
-```
-
-Found in a test in Studio (December 2026):
-
-- A place file built by Rojo needs `"Technology": "Future"` under `Lighting`, next to
-  `"LightingStyle": "Realistic"`. Without it, the place opened as Soft, and the person got a Studio
-  notice about a sunset lighting feature on every play. The likely cause is Roblox's retired
-  Compatibility lighting.
-- Game scripts can't set `LightingStyle`: it errors. Set it in the project file or in Studio.
-- **Wait 15 seconds after pressing Play** before judging, changing, or taking a screenshot of the lighting. For about the first 10
-  seconds our hall (`Realistic`) was black or half lit, with only `Neon` showing. We saw it in two runs in Studio on
-  2026-12-29. The cause is unknown, and we haven't checked the Roblox app.
+- `Lighting` isn't in the project file yet. `lighting/project-file.md` has what to add, and what we found when testing it.
+- **Wait 15 seconds after pressing Play** before judging the lighting. It starts black or half lit.
 
 Don't insert free models or plugins from the Creator Store without asking the person. Check any free
 model for scripts before keeping it.
