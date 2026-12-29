@@ -102,7 +102,7 @@ Animating is covered in `animation.md`.
 
 1. Apply the modifiers and transforms, and check normals.
 2. Split the character into the rig's limbs when using R6.
-3. Export FBX with selected objects only and the options in `modeling.md`. If the size comes out
+3. Export FBX with selected objects only and the options in `modeling/scripted.md`. If the size comes out
    wrong, one creator fixes it with a scale of 0.01 for clothes built on a rig exported from Roblox.
    Check the size against a character in Studio.
 4. Look at it in the game's real lighting, not only in Blender.

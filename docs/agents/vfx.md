@@ -15,8 +15,10 @@ Read only the ones the task needs.
 
 | File | Read it when |
 |---|---|
-| `vfx/fire-and-fog.md` | Adding fire, a burning object, or smoke in a room |
+| `vfx/small-fire.md` | Adding a fire up to 4 studs high: a barrel, a torch, a flame in a hand. Also lists textures that come with Roblox |
+| `vfx/fire-and-fog.md` | Adding a large fire, a burning object, or smoke in a room |
 | `vfx/bursts.md` | Adding sparks, an explosion, or an impact |
+| `vfx/lightning.md` | Adding lightning, an electric arc, or an electric power. Also has the limit on flashing lights |
 | `vfx/rain-and-drips.md` | Adding rain outside, or water dripping from a pipe or ceiling |
 | `vfx/weapon-effects.md` | Adding a muzzle flash or a sword hit |
 

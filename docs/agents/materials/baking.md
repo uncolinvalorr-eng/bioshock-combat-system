@@ -5,14 +5,14 @@ Part of `materials.md`. Read that first for what applies to every part.
 ## Baking to Roblox maps
 
 Baking turns a Blender material into images. For copying detail from a sculpt onto a low poly, see
-`sculpting.md`. This is for one mesh with its own material.
+`sculpting/low-poly-and-bake.md`. This is for one mesh with its own material.
 
 1. **Unwrap** the mesh so nothing overlaps. Smart UV Project is fine for props, with an island margin
    of about 0.005. Apply modifiers first.
 2. **Bake** all four maps with the script below. A mesh with several materials ends up on one shared
    set, which it needs, since a mesh gets only one `SurfaceAppearance`.
 3. **Look at the maps**, then put them on a copy of the model and compare it with the original.
-4. **Export** as described in `modeling.md`, and import with the 3D Importer.
+4. **Export** as described in `modeling/scripted.md`, and import with the 3D Importer.
 5. **Add a `SurfaceAppearance`** inside the MeshPart and set its four maps. Uploading needs the
    person's OK first. Set them in Studio or in a file: game scripts can't change these properties.
 

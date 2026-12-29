@@ -98,6 +98,8 @@ end
   kept at the end, 4 tries into corners gave no rise at all (playtest).
 - `Plane` mode leaves up and down alone, so dashing off a ledge falls normally.
 - Add a check for the player's other states (reloading, stunned, sitting) before calling it.
+- **The enemy's timing decides whether a dash works.** A wind-up of 0.6 seconds checked at its end hit 5 of 5 dashes made after 0.3 seconds. At 0.8 with a
+  short delay, 12 of 12 dashes after 0.4 seconds got away, backward and sideways (`combat/building.md`).
 - **Our enemies fix their swing direction at the start, so moving away is the protection.** The game has no invulnerable moment, and the server needs no
   dodge message. Add the next step only for attacks that a dodge should pass through, such as a boss's slam.
 - **Server, for those attacks:** it keeps its own cooldown with `tryDodge` in `enemies/bosses.md`. A client that dashes without asking moves, but gets no protection.

@@ -26,7 +26,7 @@ The melee enemy from the playtest:
 | Walk speed | 9 studs a second. The player walks at 16 |
 | Sight | 26 studs |
 | Stops to attack at | 6.5 studs |
-| Wind-up, then recovery | 0.6, then 0.9 seconds |
+| Wind-up, then recovery | 0.8, then 0.9 seconds. The hit is checked 0.1 seconds plus the player's ping after the wind-up (`combat/building.md`) |
 | Damage | 15 |
 | Thinks again every | 0.15 seconds |
 | Keeps looking after losing the player | 4 seconds. It was 2 before enemies could walk around obstacles |

@@ -9,7 +9,7 @@ body animation with the same timing. `first-person.md` covers the arms and the f
 The feel and the numbers come from one tutorial: a three-hit sword combo on an R6 character. Its code isn't
 safe for a multiplayer game, so the build section is our own design. Only the enemy attack marked "playtest" is tested here. Treat
 the numbers as a starting point and agree on the final ones with the person. Points marked "(ours)" are our
-own advice. Guns are in `guns.md`. Enemies that notice and chase are in `enemies.md`. Abilities are not covered yet.
+own advice. Guns are in `guns.md`. Enemies that notice and chase are in `enemies.md`.
 
 ## Parts in their own files
 
@@ -18,6 +18,7 @@ Read only the ones the task needs.
 | File | Read it when |
 |---|---|
 | `combat/building.md` | Writing the code for an attack, an enemy swing, hits, or knockback |
+| `combat/abilities.md` | Adding a power, or anything with energy, a cooldown, or a stun |
 | `combat/block-and-parry.md` | Adding a block or a parry, for players or enemies |
 | `combat/dash.md` | Adding a dash or a dodge, or anything else that throws the player sideways |
 | `combat/hit-stop-and-shake.md` | Making a hit feel heavy, or shaking the camera for a hit, slam, or explosion |

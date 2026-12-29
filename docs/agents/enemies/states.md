@@ -114,7 +114,7 @@ Idle pauses, tagged patrol points, and the stunned state aren't in the playable 
 | Pause at a point | 1 second | 0.8 to 1.5 |
 | Notices players at | 50 studs, through walls | 26, with sight |
 | Attack reach | 10 studs, with a sword | 6.5 |
-| Time between attacks | 1 second | 0.6 wind-up and 0.9 recovery |
+| Time between attacks | 1 second | 0.8 wind-up and 0.9 recovery |
 
 ## Problems in the video's version
 
@@ -124,7 +124,7 @@ Idle pauses, tagged patrol points, and the stunned state aren't in the playable 
 
 ## Check it worked
 
-- Compare with our times. Seen from 20 studs: notice after 0.12 seconds, chase at 0.68, first attack at 2.48. Shot from 33 studs: search 0.13 seconds later, chase after
+- Compare with our times. Seen from 20 studs: notice after 0.12 seconds, chase at 0.68, first attack at 2.48. (These runs had a 0.6 second wind-up.) Shot from 33 studs: search 0.13 seconds later, chase after
   1.15, attack after 3.35.
 - Watch the model's `State` attribute through one full round: Patrol, Idle, Patrol, Notice, Chase, Attack, Chase, Search, Patrol.
 - Step in and out at the edge of its sight for 10 seconds. It must not play its notice sound more than once every 2 seconds.

@@ -96,7 +96,7 @@ at each step, then close the gaps with a resize-align plugin. Cover both sides w
   For a map built from code, the playtest's `tools/map/check.luau` finds same-plane faces at any angle, closer than 0.015 studs.
 - Reuse the same meshes instead of making near-duplicates. Trees built from many parts add up, so make
   one mesh for a tree that is copied often.
-- For a lamp, use a Neon part plus a `PointLight` with a short range. No script is needed. `lighting.md` has exact
+- For a lamp, use a Neon part plus a `PointLight` with a short range. No script is needed. `lighting/indoors.md` has exact
   values for a corridor lamp.
 - The tutorial uses the older built-in textures by turning off `Use2022Materials` in
   `MaterialService`. It changes every built-in material in the place, so it is a style decision for

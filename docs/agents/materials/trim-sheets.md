@@ -7,7 +7,7 @@ strip they need. The method is from NoPoly's "How to Make Game Assets in BLENDER
 Blender 4.4). Values are labeled: video, Roblox (its docs), measured (our test in Blender 5.3 on 2026-12-29), or ours.
 
 **Use one** for detailed walls, ledges, door frames, and pipes that share a look. Use a `MaterialVariant` for a large plain surface, and
-the palette image in `modeling.md` for flat-colored props.
+the palette image in `modeling/palette.md` for flat-colored props.
 
 ## Making the sheet
 
@@ -135,7 +135,7 @@ def trim_wall(name, width, rows, depth=1, repeat=8, size=1024):
     return o
 ```
 
-Example: `trim_wall('Wall', 20, ['base', 'plates', 'band', 'panel', 'pipes', 'cap'])`. Export it as described in `modeling.md`.
+Example: `trim_wall('Wall', 20, ['base', 'plates', 'band', 'panel', 'pipes', 'cap'])`. Export it as described in `modeling/scripted.md`.
 
 | Tested on simple shapes (measured) | Result |
 |---|---|
