@@ -7,7 +7,8 @@ decides placement, sizes, and accessibility, and wins when it conflicts with thi
 
 ## Style
 
-Not chosen yet. The first UI task starts by choosing it with the person (steps 1 to 3 below).
+Not chosen yet, except that the game shows classic Roblox avatars in a realistic world, so the UI has to
+suit both. The first UI task starts by choosing it with the person (steps 1 to 3 below).
 Then replace this section with the decisions: colors and what each one means, fonts, corner and
 border treatment, textures, motion, and a short do and don't list. After that, every screen
 follows this section.
@@ -48,6 +49,36 @@ Then check:
 - Words are specific: "Equip", not "Take action".
 - Empty, locked, cooldown, and full states are designed, not only the ideal one.
 - With the text hidden, the screen still looks like this game.
+
+## Numbers
+
+These come from the `roblox-dev` skills, except those marked "(ours)". Use them until Style sets others.
+
+| Thing | Value |
+|---|---|
+| Touch button | 44 x 44 at least. Main actions 64 or more (ours) |
+| Text | 18 px on PC and 26 px on console, at 1080p |
+| Contrast | 4.5:1 for text and key icons, 3:1 for large text |
+| Spare width for translation | 30 to 40% |
+| Press feedback | Starts within 0.1 seconds |
+| Panel opening | 0.2 to 0.3 seconds. Closing is shorter |
+| Toast | One at a time, 6 seconds or more |
+| Spacing steps (ours) | 4, 8, 12, 16, 24, 32 |
+| Text sizes on one screen (ours) | Three at most, such as 18, 24, 36 |
+
+A smooth press or fade in Vide is `spring(target, period, damping)`: the period is in seconds, and a damping of 1
+doesn't overshoot.
+
+```lua
+local transparency = spring(function()
+	return if isOpen() then 0 else 1
+end, 0.25, 1)
+```
+
+- Every interactive `ScreenGui`: `ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets`.
+- Connect buttons with `Activated`, which covers mouse, touch, and gamepad.
+- Read the device from `UserInputService.PreferredInput`, and the top bar from `GuiService.TopbarInset`.
+- Respect `GuiService.ReducedMotionEnabled` and `GuiService.PreferredTransparency`.
 
 ## Building blocks
 
