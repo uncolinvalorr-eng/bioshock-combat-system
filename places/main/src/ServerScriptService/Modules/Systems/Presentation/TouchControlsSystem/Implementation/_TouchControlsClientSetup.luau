@@ -51,6 +51,15 @@ function Module:Init()
 		end,
 	})
 	TouchControlsClientService:AddButton({
+		Name = "Swap",
+		Text = "SWAP",
+		Size = 60,
+		Center = Vector2.new(60, 204),
+		Pressed = function()
+			GunClientService:Cycle(1)
+		end,
+	})
+	TouchControlsClientService:AddButton({
 		Name = "Run",
 		Text = "RUN",
 		Size = 60,

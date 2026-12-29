@@ -18,6 +18,12 @@
         "GunReload": {
           "$className": "RemoteEvent"
         },
+        "GunEquip": {
+          "$className": "RemoteEvent"
+        },
+        "GunGrenade": {
+          "$className": "RemoteEvent"
+        },
         "GunAmmo": {
           "$className": "RemoteEvent"
         },

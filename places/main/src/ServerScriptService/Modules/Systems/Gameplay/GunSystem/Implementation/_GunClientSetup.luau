@@ -19,9 +19,11 @@ end
 
 function Module:Init()
 	GunClientService:Configure({
-		Gun = GunCatalog.MachineGun,
+		Guns = GunCatalog.Guns,
+		First = GunCatalog.First,
 		Sounds = {
 			Shot = newSound("rbxasset://sounds/impact_explosion_03.mp3", 0.25, 2.6),
+			Blast = newSound("rbxasset://sounds/impact_explosion_03.mp3", 0.8, 0.9),
 			Click = newSound("rbxasset://sounds/action_footsteps_plastic.mp3", 0.5, 1.8),
 		},
 	})

@@ -39,6 +39,15 @@ local function tryFire(gun: GunState, stats: GunStats, now: number): boolean
 	return true
 end
 
+-- For a weapon with no ammo, which only has to wait between uses.
+local function tryWait(gun: GunState, stats: GunStats, now: number): boolean
+	if now < gun.ReadyAt - LAG_MARGIN then
+		return false
+	end
+	gun.ReadyAt = math.max(now, gun.ReadyAt) + stats.Interval
+	return true
+end
+
 local function startReload(gun: GunState, stats: GunStats, now: number): boolean
 	updateReload(gun, stats, now)
 	if gun.FillsAt or gun.Ammo >= stats.Magazine or gun.Reserve <= 0 then
@@ -65,6 +74,7 @@ end
 return {
 	updateReload = updateReload,
 	tryFire = tryFire,
+	tryWait = tryWait,
 	startReload = startReload,
 	cancelReload = cancelReload,
 }

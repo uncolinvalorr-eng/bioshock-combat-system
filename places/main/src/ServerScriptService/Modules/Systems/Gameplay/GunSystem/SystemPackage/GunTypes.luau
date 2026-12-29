@@ -6,8 +6,28 @@
 ]]
 export type ArmPose = { Shoulder: Vector3, Hand: Vector3, Elbow: Vector3, Wrist: CFrame }
 
+-- Swing reaches a short way and uses no ammo. Grenade throws something that
+-- explodes. Spray is a stream with no bullet marks.
+export type Attack = "Bullet" | "Swing" | "Grenade" | "Spray"
+
+-- How the weapon is reloaded, and which parts of its model move.
+export type Handling = "Magazine" | "Bottle" | "Drum" | "Shells" | "Bow" | "Melee"
+
 export type GunStats = {
 	Name: string,
+	Model: Model,
+	Attack: Attack,
+	Handling: Handling,
+	IsAutomatic: boolean,
+	-- What to line up with the middle of the screen when aiming, in the model.
+	Sight: Vector2,
+	-- How many bullets a shot has, and how many degrees they stray.
+	Pellets: number,
+	Spread: number,
+	-- How far an explosion reaches.
+	BlastRadius: number,
+	Volume: number,
+	Pitch: number,
 	Magazine: number,
 	Reserve: number,
 	-- Seconds between shots.

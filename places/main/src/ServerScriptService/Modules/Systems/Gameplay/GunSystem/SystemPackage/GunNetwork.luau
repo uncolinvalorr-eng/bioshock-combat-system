@@ -8,6 +8,8 @@ const remotes = ReplicatedStorage.Remotes
 return {
 	Shoot = remotes.GunShoot :: RemoteEvent,
 	Reload = remotes.GunReload :: RemoteEvent,
+	Equip = remotes.GunEquip :: RemoteEvent,
+	Grenade = remotes.GunGrenade :: RemoteEvent,
 	Ammo = remotes.GunAmmo :: RemoteEvent,
 	HitConfirmed = remotes.GunHitConfirmed :: RemoteEvent,
 }

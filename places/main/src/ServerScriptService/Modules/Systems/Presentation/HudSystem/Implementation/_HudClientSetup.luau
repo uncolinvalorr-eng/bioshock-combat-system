@@ -5,9 +5,6 @@ const SoundService = game:GetService("SoundService")
 const EnemyNetwork = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/EnemySystem/SystemPackage/EnemyNetwork"
 )
-const GunCatalog = require(
-	"@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/Implementation/GunCatalog"
-)
 const GunClientService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunClientService"
 )
@@ -34,7 +31,8 @@ function Module:Init()
 		MaxStamina = SprintClientService.MaxStamina,
 		Ammo = GunClientService.Ammo,
 		Reserve = GunClientService.Reserve,
-		WeaponName = GunCatalog.MachineGun.Name,
+		WeaponName = GunClientService.WeaponName,
+		UsesAmmo = GunClientService.UsesAmmo,
 		Spread = GunClientService.Spread,
 		IsAiming = GunClientService.IsAiming,
 	})

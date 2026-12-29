@@ -7,7 +7,8 @@ local Module = {}
 
 function Module:Init()
 	GunServerService:Configure({
-		Gun = GunCatalog.MachineGun,
+		Guns = GunCatalog.Guns,
+		First = GunCatalog.First,
 		Walls = { workspace.Map, workspace.Terrain },
 	})
 end

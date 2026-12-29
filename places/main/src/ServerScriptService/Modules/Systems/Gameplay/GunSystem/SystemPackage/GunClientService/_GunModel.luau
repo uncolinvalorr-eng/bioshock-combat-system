@@ -1,44 +1,41 @@
 --!strict
--- The player's own arms and a machine gun built from plain parts. Forward is -Z.
+-- The player's own arms and the weapon in them. Forward is -Z.
 
 const GunTypes = require("../GunTypes")
+const WeaponPose = require("./_WeaponPose")
 const newArm = require("./_Arm")
 
+export type Weapon = {
+	Muzzle: Attachment?,
+	Spray: ParticleEmitter?,
+	Points: WeaponPose.Points,
+	-- From the model's own space to where it sits in the right hand.
+	Offset: Vector3,
+}
 export type GunModel = {
 	Model: Model,
-	Muzzle: Attachment,
 	LeftHand: BasePart,
-	Pose: (gun: CFrame, magazine: CFrame, left: GunTypes.ArmPose) -> (),
+	SetWeapon: (gun: GunTypes.GunStats) -> Weapon,
+	Pose: (gun: CFrame, pose: WeaponPose.WeaponPose, left: GunTypes.ArmPose) -> (),
 }
+type Moving = { Part: BasePart, Joint: Motor6D, Rest: CFrame, Size: Vector3, Pivot: CFrame }
 
-const DARK = Color3.fromRGB(92, 96, 102)
-const BRASS = Color3.fromRGB(158, 118, 62)
-const WOOD = Color3.fromRGB(88, 54, 34)
 const RIGHT_SHOULDER = Vector3.new(1.3, -1.3, 1.2)
 const RIGHT_ELBOW = Vector3.new(0.6, -1, 0.3)
 const RIGHT_HAND = Vector3.new(0, -0.38, 0.36)
+-- A bow's string never gets thinner than this share of its pulled length.
+const THINNEST = 0.02
 
-local function newPart(name: string, size: Vector3, material: Enum.Material, color: Color3): Part
-	const part = Instance.new("Part")
-	part.Name = name
-	part.Size = size
-	part.Material = material
-	part.Color = color
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.CastShadow = false
-	part.Massless = true
-	return part
-end
-
-local function join(part0: BasePart, part1: BasePart, offset: CFrame): Motor6D
+local function join(part0: BasePart, part1: BasePart): Motor6D
 	const joint = Instance.new("Motor6D")
 	joint.Part0 = part0
 	joint.Part1 = part1
-	joint.C0 = offset
 	joint.Parent = part0
 	return joint
+end
+
+local function scaled(cframe: CFrame, scale: number): CFrame
+	return cframe.Rotation + cframe.Position * scale
 end
 
 local function newFlash(muzzle: Attachment)
@@ -85,147 +82,47 @@ local function newFlash(muzzle: Attachment)
 	light.Parent = muzzle
 end
 
+local function newSpray(muzzle: Attachment, range: number): ParticleEmitter
+	const spray = Instance.new("ParticleEmitter")
+	spray.Name = "Spray"
+	spray.Texture = "rbxasset://textures/particles/fire_main.dds"
+	spray.Lifetime = NumberRange.new(0.35, 0.5)
+	spray.Speed = NumberRange.new(range * 1.8, range * 2.1)
+	spray.Rate = 70
+	spray.SpreadAngle = Vector2.new(4, 4)
+	spray.Drag = 1
+	spray.Rotation = NumberRange.new(-180, 180)
+	spray.RotSpeed = NumberRange.new(-120, 120)
+	spray.Color = ColorSequence.new(Color3.fromRGB(255, 190, 90), Color3.fromRGB(190, 60, 20))
+	spray.Brightness = 2
+	spray.LightEmission = 0.8
+	spray.LightInfluence = 0
+	spray.Size = NumberSequence.new(0.08, 2.4)
+	spray.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.4),
+		NumberSequenceKeypoint.new(0.6, 0.5),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	spray.EmissionDirection = Enum.NormalId.Front
+	spray.Enabled = false
+	spray.Parent = muzzle
+	return spray
+end
+
 return function(character: Model, skin: Color3, scale: number): GunModel
 	const model = Instance.new("Model")
 	model.Name = "ViewModel"
-	const root = newPart("Root", Vector3.one * 0.1, Enum.Material.SmoothPlastic, DARK)
+	const root = Instance.new("Part")
+	root.Name = "Root"
+	root.Size = Vector3.one * 0.05
 	root.Anchored = true
 	root.Transparency = 1
+	root.CanCollide = false
+	root.CanQuery = false
+	root.CanTouch = false
+	root.CastShadow = false
 	root.Parent = model
 	model.PrimaryPart = root
-
-	const receiver = newPart("Receiver", Vector3.new(0.22, 0.26, 1.1), Enum.Material.Metal, DARK)
-	receiver.Parent = model
-	const gunJoint = join(root, receiver, CFrame.identity)
-
-	local function add(
-		name: string,
-		size: Vector3,
-		offset: CFrame,
-		material: Enum.Material,
-		color: Color3,
-		isTube: boolean?
-	)
-		const part = newPart(name, size, material, color)
-		if isTube then
-			part.Shape = Enum.PartType.Cylinder
-		end
-		part.Parent = model
-		join(receiver, part, offset)
-	end
-	-- A cylinder's length runs along X, so turn it to face forward.
-	const forward = CFrame.Angles(0, math.pi / 2, 0)
-	const metal = Enum.Material.Metal
-	add(
-		"Barrel",
-		Vector3.new(0.9, 0.12, 0.12),
-		CFrame.new(0, 0.05, -0.97) * forward,
-		metal,
-		DARK,
-		true
-	)
-	add(
-		"Shroud",
-		Vector3.new(0.45, 0.2, 0.2),
-		CFrame.new(0, 0.05, -0.76) * forward,
-		metal,
-		BRASS,
-		true
-	)
-	add(
-		"MuzzleRing",
-		Vector3.new(0.1, 0.17, 0.17),
-		CFrame.new(0, 0.05, -1.35) * forward,
-		metal,
-		BRASS,
-		true
-	)
-	add("FrontSight", Vector3.new(0.02, 0.12, 0.04), CFrame.new(0, 0.17, -1.28), metal, DARK)
-	add(
-		"RearSightLeft",
-		Vector3.new(0.02, 0.09, 0.04),
-		CFrame.new(-0.04, 0.195, 0.35),
-		metal,
-		BRASS
-	)
-	add(
-		"RearSightRight",
-		Vector3.new(0.02, 0.09, 0.04),
-		CFrame.new(0.04, 0.195, 0.35),
-		metal,
-		BRASS
-	)
-	add("Band", Vector3.new(0.24, 0.05, 0.9), CFrame.new(0, 0.02, 0), metal, BRASS)
-	add(
-		"Handguard",
-		Vector3.new(0.19, 0.18, 0.5),
-		CFrame.new(0, -0.13, -0.77),
-		Enum.Material.Wood,
-		WOOD
-	)
-	add(
-		"Grip",
-		Vector3.new(0.16, 0.42, 0.2),
-		CFrame.new(0, -0.32, 0.3) * CFrame.Angles(0.3, 0, 0),
-		Enum.Material.Wood,
-		WOOD
-	)
-	add(
-		"Stock",
-		Vector3.new(0.15, 0.26, 0.7),
-		CFrame.new(0, -0.07, 0.88) * CFrame.Angles(-0.12, 0, 0),
-		Enum.Material.Wood,
-		WOOD
-	)
-
-	add(
-		"TopTube",
-		Vector3.new(1.06, 0.2, 0.2),
-		CFrame.new(0, 0.08, -0.01) * forward,
-		metal,
-		DARK,
-		true
-	)
-	add(
-		"Port",
-		Vector3.new(0.02, 0.09, 0.26),
-		CFrame.new(0.108, 0.07, -0.12),
-		metal,
-		Color3.fromRGB(24, 24, 26)
-	)
-	add("Bolt", Vector3.new(0.12, 0.05, 0.05), CFrame.new(0.15, 0.07, 0.1), metal, BRASS, true)
-	add("GuardBottom", Vector3.new(0.05, 0.03, 0.26), CFrame.new(0, -0.27, 0.1), metal, DARK)
-	add("GuardFront", Vector3.new(0.05, 0.14, 0.03), CFrame.new(0, -0.195, -0.02), metal, DARK)
-	add(
-		"Trigger",
-		Vector3.new(0.03, 0.09, 0.03),
-		CFrame.new(0, -0.17, 0.1) * CFrame.Angles(-0.3, 0, 0),
-		metal,
-		BRASS
-	)
-	for ring = 0, 3 do
-		add(
-			"Fin",
-			Vector3.new(0.03, 0.17, 0.17),
-			CFrame.new(0, 0.05, -1.03 - ring * 0.07) * forward,
-			metal,
-			DARK,
-			true
-		)
-	end
-	add("Butt", Vector3.new(0.16, 0.34, 0.05), CFrame.new(0, -0.115, 1.245), metal, BRASS)
-
-	const magazine = newPart("Magazine", Vector3.new(0.13, 0.55, 0.22), metal, DARK)
-	magazine.Parent = model
-	const magazineJoint = join(receiver, magazine, CFrame.identity)
-
-	const muzzle = Instance.new("Attachment")
-	muzzle.Name = "Muzzle"
-	muzzle.Position = Vector3.new(0, 0.05, -1.42)
-	muzzle.Parent = receiver
-	newFlash(muzzle)
-
-	model:ScaleTo(scale)
 
 	-- A Humanoid is what draws the player's shirt on the arms.
 	const arms = Instance.new("Model")
@@ -247,17 +144,114 @@ return function(character: Model, skin: Color3, scale: number): GunModel
 	const leftArm = newArm("Left", character, root, arms, skin, scale)
 	arms.Parent = model
 
-	local function place(joint: Motor6D, cframe: CFrame)
-		joint.C0 = cframe.Rotation + cframe.Position * scale
+	local weaponModel: Model? = nil
+	local body: Moving? = nil
+	local offset = Vector3.zero
+	local moving: { [string]: Moving } = {}
+
+	local function addPart(template: BasePart, part0: BasePart, parent: Model): Moving
+		const part = template:Clone()
+		part.Size *= scale
+		part.Anchored = false
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Massless = true
+		const pivot = scaled(template.PivotOffset, scale)
+		part.PivotOffset = pivot
+		for _, child in part:GetChildren() do
+			if child:IsA("Attachment") then
+				child.Position *= scale
+			end
+		end
+		part.Parent = parent
+		const joint = join(part0, part)
+		joint.C1 = pivot
+		return {
+			Part = part,
+			Joint = joint,
+			Rest = CFrame.identity,
+			Size = part.Size,
+			Pivot = pivot,
+		}
+	end
+
+	local function setWeapon(gun: GunTypes.GunStats): Weapon
+		if weaponModel then
+			weaponModel:Destroy()
+		end
+		const newModel = Instance.new("Model")
+		newModel.Name = gun.Name
+		weaponModel = newModel
+		const template = gun.Model:FindFirstChild("Body") :: BasePart
+		const origin = template:GetPivot()
+
+		local function getPoint(name: string): Vector3?
+			const point = template:FindFirstChild(name)
+			return if point and point:IsA("Attachment")
+				then origin:PointToObjectSpace(template.CFrame * point.Position)
+				else nil
+		end
+		offset = RIGHT_HAND - (getPoint("RightHand") or Vector3.zero)
+
+		const newBody = addPart(template, root, newModel)
+		body = newBody
+		moving = {}
+		const pivots: { [string]: Vector3 } = {}
+		for _, child in gun.Model:GetChildren() do
+			if child:IsA("BasePart") and child ~= template then
+				const new = addPart(child, newBody.Part, newModel)
+				new.Rest = origin:ToObjectSpace(child:GetPivot())
+				moving[child.Name] = new
+				pivots[child.Name] = new.Rest.Position + offset
+			end
+		end
+		newModel.Parent = model
+
+		const muzzle = newBody.Part:FindFirstChild("Muzzle")
+		local spray: ParticleEmitter? = nil
+		if muzzle and muzzle:IsA("Attachment") then
+			if gun.Attack == "Spray" then
+				spray = newSpray(muzzle, gun.Range)
+			else
+				newFlash(muzzle)
+			end
+		end
+		const left = getPoint("LeftHand")
+		return {
+			Muzzle = if muzzle and muzzle:IsA("Attachment") then muzzle else nil,
+			Spray = spray,
+			Points = { LeftHand = if left then left + offset else nil, Pivots = pivots },
+			Offset = offset,
+		}
 	end
 
 	return {
 		Model = model,
-		Muzzle = muzzle,
 		LeftHand = leftArm.Hand,
-		Pose = function(gun: CFrame, magazineOffset: CFrame, left: GunTypes.ArmPose)
-			place(gunJoint, gun)
-			place(magazineJoint, CFrame.new(0, -0.38, -0.15) * magazineOffset)
+		SetWeapon = setWeapon,
+		Pose = function(gun: CFrame, pose: WeaponPose.WeaponPose, left: GunTypes.ArmPose)
+			if body then
+				body.Joint.C0 = scaled(gun * CFrame.new(offset), scale)
+				for name, item in moving do
+					const move = pose.Parts[name] or CFrame.identity
+					item.Joint.C0 = body.Pivot * scaled(item.Rest * move, scale)
+					item.Part.LocalTransparencyModifier = if pose.Hidden == name then 1 else 0
+				end
+			end
+			const bowString = moving.String
+			if bowString and body then
+				-- It shortens toward the wheels at its front, which stay in place.
+				const size = bowString.Size
+				const length = size.Z * math.max(THINNEST, pose.Draw)
+				if bowString.Part.Size.Z ~= length then
+					bowString.Part.Size = Vector3.new(size.X, size.Y, length)
+				end
+				const front = bowString.Pivot:Inverse() * CFrame.new(0, 0, -size.Z / 2)
+				bowString.Joint.C0 = body.Pivot * scaled(bowString.Rest, scale) * front
+				bowString.Joint.C1 = CFrame.new(0, 0, -length / 2)
+			end
 			rightArm.Pose({
 				Shoulder = RIGHT_SHOULDER,
 				Hand = gun * RIGHT_HAND,

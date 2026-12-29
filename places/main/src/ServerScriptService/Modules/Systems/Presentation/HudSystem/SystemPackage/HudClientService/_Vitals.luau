@@ -18,6 +18,7 @@ export type HudProps = {
 	Ammo: () -> number,
 	Reserve: () -> number,
 	WeaponName: () -> string,
+	UsesAmmo: () -> boolean,
 	IsTouch: () -> boolean,
 	Scale: () -> number,
 }
@@ -168,6 +169,7 @@ local function hud(props: HudProps): ScreenGui
 				Text = function()
 					return `{props.Ammo()} / {props.Reserve()}`
 				end,
+				Visible = props.UsesAmmo,
 				TextSize = 36,
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),

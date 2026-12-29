@@ -23,7 +23,9 @@ type HudConfig = {
 	MaxStamina: number,
 	Ammo: () -> number,
 	Reserve: () -> number,
-	WeaponName: string,
+	WeaponName: () -> string,
+	-- False for a weapon that never runs out, which shows no numbers.
+	UsesAmmo: () -> boolean,
 	-- Extra pixels between the crosshair's lines.
 	Spread: () -> number,
 	-- Hides the crosshair, since the gun's own sights show the middle.
@@ -185,9 +187,8 @@ local function mountAsync(props: HudConfig)
 			end,
 			Ammo = props.Ammo,
 			Reserve = props.Reserve,
-			WeaponName = function()
-				return props.WeaponName
-			end,
+			WeaponName = props.WeaponName,
+			UsesAmmo = props.UsesAmmo,
 			IsTouch = Screen.isTouch,
 			Scale = Screen.uiScale,
 		})
