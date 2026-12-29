@@ -17,6 +17,10 @@ export type Moment = {
 	-- Seconds since the last attack, and how many there have been.
 	SinceShot: number,
 	Shots: number,
+	-- Which of the two swings this is, and how long after the last one it began.
+	-- 0 is no swing yet.
+	Swing: number,
+	Gap: number,
 	Ammo: number,
 	IsFiring: boolean,
 	Time: number,
@@ -26,14 +30,14 @@ export type WeaponPose = {
 	Hand: Vector3,
 	-- Where the right arm comes from, when not from the usual place.
 	RightShoulder: Vector3?,
+	-- How far the view tilts, in degrees.
+	Roll: number,
 	Parts: { [string]: CFrame },
 	-- How far a bow's string is pulled, from 0 to 1.
 	Draw: number,
 	Hidden: string?,
 }
 
--- Behind the hand, so the forearm points ahead while swinging.
-const SWING_SHOULDER = Vector3.new(1.1, -1, 1.6)
 -- Where the left hand waits when the weapon needs only one.
 const LOWERED = Vector3.new(-0.7, -1.6, 0)
 const RELOADED: { [GunTypes.Handling]: { Part: string, Grip: Vector3 }? } = {
@@ -71,6 +75,7 @@ return function(handling: GunTypes.Handling, points: Points, moment: Moment): We
 	local draw = 1
 	local hidden: string? = nil
 	local rightShoulder: Vector3? = nil
+	local roll = 0
 	if handling == "Magazine" then
 		parts.Bolt = CFrame.new(0, 0, 0.12 * bump(elapsed, 0, 0.02, 0.06))
 	elseif handling == "Drum" then
@@ -101,13 +106,21 @@ return function(handling: GunTypes.Handling, points: Points, moment: Moment): We
 	elseif handling == "Bottle" then
 		parts.Valve = CFrame.Angles(0, if moment.IsFiring then moment.Time * 6 else 0, 0)
 	elseif handling == "Melee" then
-		gun = getSwingPose(elapsed) * CFrame.new(-points.RightHand)
-		rightShoulder = SWING_SHOULDER
+		const fist, shoulder, tilt = getSwingPose({
+			Swing = moment.Swing,
+			SinceStart = elapsed,
+			Gap = moment.Gap,
+			Time = moment.Time,
+		})
+		gun = fist * CFrame.new(-points.RightHand)
+		rightShoulder = shoulder
+		roll = tilt
 	end
 	return {
 		Gun = gun,
 		Hand = hand,
 		RightShoulder = rightShoulder,
+		Roll = roll,
 		Parts = parts,
 		Draw = draw,
 		Hidden = hidden,

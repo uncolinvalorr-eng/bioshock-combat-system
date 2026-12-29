@@ -31,6 +31,11 @@ const AIM_AWAY = -0.3
 -- A swing lands this long after the press.
 const SWING_HIT = 0.2
 const SWING_WIDTH = 1.2
+-- Attacking again this soon swings back the other way.
+const COMBO_TIME = 0.85
+-- How long the wrench stops when it lands.
+const BODY_STOP = 0.06
+const WALL_STOP = 0.04
 const SPRAY_WIDTH = 1
 const DROP_TIME = 0.16
 const DRAW_TIME = 0.26
@@ -261,6 +266,8 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 	local swapStart = -math.huge
 	local shots = 0
 	local shotAt = -math.huge
+	local swingNumber, swingGap = 0, 0
+	local stopUntil = 0
 	const recoil: Recoil.Recoil = { Position = Vector2.zero, Velocity = Vector2.zero }
 
 	local lastLook = workspace.CurrentCamera.CFrame
@@ -309,6 +316,7 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 			else nil
 		shots = 0
 		shotAt = -math.huge
+		swingNumber = 0
 		readyAt = os.clock() + DRAW_TIME
 		GunNetwork.Equip:FireServer(index)
 		weaponName(gun.Name)
@@ -344,9 +352,14 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 		end
 		const look = workspace.CurrentCamera.CFrame
 		const result = castWide(look.Position, look.LookVector, SWING_WIDTH)
-		const hits = if result and getPerson(result) then { result.Instance } else {}
+		const person = getPerson(result)
+		const hits = if result and person then { result.Instance } else {}
 		if result then
 			clickSound:Play()
+			stopUntil = os.clock() + (if person then BODY_STOP else WALL_STOP)
+			const strength = if GuiService.ReducedMotionEnabled then 0 else 1
+			const side = if swingNumber == 2 then -0.7 else 0.7
+			Recoil.addRecoil(recoil, Vector2.new(-0.9, side) * strength)
 		end
 		GunNetwork.Shoot:FireServer(look.Position, look.LookVector, hits)
 	end
@@ -360,6 +373,10 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 		end
 		readyAt = math.max(now, readyAt) + gun.Interval
 		shots += 1
+		if gun.Attack == "Swing" then
+			swingGap = now - shotAt
+			swingNumber = if swingNumber == 1 and swingGap < COMBO_TIME then 2 else 1
+		end
 		shotAt = now
 		lastShotAt = now
 		if not gun.IsAutomatic then
@@ -459,6 +476,10 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 			if nextIndex and now >= swapStart + DROP_TIME then
 				swap(nextIndex)
 			end
+			if now < stopUntil then
+				-- The swing waits while it is touching something.
+				shotAt += deltaTime
+			end
 			const canFire = not reloadStart and not nextIndex and humanoid.Health > 0
 			if isFiring and canFire and now >= readyAt then
 				fire(now)
@@ -512,6 +533,8 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 				Reload = reloadAlpha,
 				SinceShot = now - shotAt,
 				Shots = shots,
+				Swing = swingNumber,
+				Gap = swingGap,
 				Ammo = ammo(),
 				IsFiring = isFiring and canFire,
 				Time = now,
@@ -546,6 +569,9 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 				if raised then
 					left = mixPoses(left, raised, raise)
 				end
+			end
+			if not GuiService.ReducedMotionEnabled then
+				camera.CFrame *= CFrame.Angles(0, 0, math.rad(pose.Roll))
 			end
 			view.Pose(gunPose, pose, left)
 			const base = OFFSET * CFrame.new(bob - Vector3.yAxis * LUNGE_DROP * lunge)
