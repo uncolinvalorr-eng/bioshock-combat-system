@@ -92,65 +92,28 @@ the staging experience**, and publishing a GitHub release publishes them to prod
 - Each place's `src/ServerScriptService/Tests/Packages/default.project.json` mounts
   `test_packages/roblox_packages` at `Tests.Packages`. Keep it in place.
 
-## UI
+## Guides
 
-UI is built with Vide (`ReplicatedStorage.Packages.Vide`). Read `docs/agents/ui-design.md` before
-designing or changing any player-facing UI: it holds the game's style and the design process.
+What this project has learned, in `docs/agents/`. Read the matching guide before the work in its row. Each
+is a short front page. When it lists parts in their own files, open only the parts the task needs.
+UI is built with Vide (`ReplicatedStorage.Packages.Vide`).
 
-## Maps
-
-Read `docs/agents/maps.md` before building or decorating an area of the world.
-
-## 3D models
-
-Read `docs/agents/modeling.md` before making, fixing, or exporting a mesh.
-
-## Sculpting
-
-Read `docs/agents/sculpting.md` before sculpting a creature or other organic shape, or baking a normal map.
-
-## Characters and clothing
-
-Read `docs/agents/characters.md` before modeling, texturing, or rigging a character or its clothes.
-
-## Animation
-
-Read `docs/agents/animation.md` before animating a character or importing an animation.
-
-## First person
-
-Read `docs/agents/first-person.md` before making a weapon or power, animating the player's own arms, moving the
-camera, or writing code that moves a character's joints.
-
-## Combat
-
-Read `docs/agents/combat.md` before making or changing an attack, a hit, or knockback.
-
-## Guns
-
-Read `docs/agents/guns.md` before making or changing anything that shoots, recoil, or a server check on a shot.
-
-## Materials
-
-Read `docs/agents/materials.md` before texturing a mesh, adding a material, or following a tutorial
-made for another engine. It also explains graphics terms.
-
-## Lighting
-
-Read `docs/agents/lighting.md` before changing lighting, the sky, or post-processing effects.
-
-## Visual effects
-
-Read `docs/agents/vfx.md` before adding fire, smoke, fog, explosions, or any other particle effect.
-
-## Water
-
-Read `docs/agents/water.md` before adding water, puddles, a flooded area, or an underwater view.
-
-## Sound
-
-Read `docs/agents/sound.md` before adding footsteps, background ambience, reverb, or any other sound, or changing Roblox's default
-character sounds.
+| Guide | Read it before |
+|---|---|
+| `ui-design.md` | Designing or changing any player-facing UI. Holds the game's style and the design process |
+| `maps.md` | Building or decorating an area of the world |
+| `modeling.md` | Making, fixing, or exporting a mesh |
+| `sculpting.md` | Sculpting a creature or other organic shape, or baking a normal map |
+| `characters.md` | Modeling, texturing, or rigging a character or its clothes |
+| `animation.md` | Animating a character or importing an animation |
+| `first-person.md` | Making a weapon or power, animating the player's own arms, moving the camera, or writing code that moves a character's joints |
+| `combat.md` | Making or changing an attack, a hit, or knockback |
+| `guns.md` | Making or changing anything that shoots, recoil, or a server check on a shot |
+| `materials.md` | Texturing a mesh, adding a material, or following a tutorial made for another engine. Also explains graphics terms |
+| `lighting.md` | Changing lighting, the sky, or post-processing effects |
+| `vfx.md` | Adding fire, smoke, fog, explosions, or any other particle effect |
+| `water.md` | Adding water, puddles, a flooded area, or an underwater view |
+| `sound.md` | Adding footsteps, ambience, reverb, or any other sound, or changing Roblox's default character sounds |
 
 ## Studio MCP usage
 
