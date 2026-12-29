@@ -13,7 +13,8 @@ const BRASS = Color3.fromRGB(158, 118, 62)
 const WOOD = Color3.fromRGB(88, 54, 34)
 const ARM_LENGTH = 1.7
 const HAND_SIZE = 0.42
-const WRIST_GAP = 0.14
+const WRIST_GAP = 0.24
+const WRIST_SIZE = 0.38
 const RIGHT_ELBOW = Vector3.new(1.25, -0.75, 1.15)
 const LEFT_ELBOW = Vector3.new(-0.75, -0.95, 0.75)
 const RAISED_ELBOW = Vector3.new(-1.5, -0.95, 0.75)
@@ -228,6 +229,12 @@ return function(sleeve: Color3, skin: Color3, scale: number): GunModel
 			newPart(`{name}Hand`, Vector3.one * HAND_SIZE, Enum.Material.SmoothPlastic, skin)
 		hand.Parent = model
 		const wrist = join(arm, hand, CFrame.new(0, 0, -ARM_LENGTH / 2 - 0.1))
+		-- Fills the gap that opens behind the hand when the wrist bends.
+		const ball =
+			newPart(`{name}Wrist`, Vector3.one * WRIST_SIZE, Enum.Material.SmoothPlastic, skin)
+		ball.Shape = Enum.PartType.Ball
+		ball.Parent = model
+		join(hand, ball, CFrame.new(0, 0, HAND_SIZE / 2))
 		return join(root, arm, CFrame.identity), hand, wrist
 	end
 	const rightArm = addArm("RightArm")
