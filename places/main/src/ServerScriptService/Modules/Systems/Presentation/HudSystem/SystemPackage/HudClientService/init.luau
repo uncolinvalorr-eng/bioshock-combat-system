@@ -3,10 +3,10 @@
 const Players = game:GetService("Players")
 const RunService = game:GetService("RunService")
 const StarterGui = game:GetService("StarterGui")
-const UserInputService = game:GetService("UserInputService")
 
 const Vide = require("@game/ReplicatedStorage/Packages/Vide")
 
+const Screen = require("@game/ServerScriptService/Modules/Utilities/Screen")
 const Vitals = require("@self/_Vitals")
 
 const create = Vide.create
@@ -162,12 +162,6 @@ local function mountAsync(props: HudConfig)
 	const player = Players.LocalPlayer
 	const playerGui = player:WaitForChild("PlayerGui")
 	const health, maxHealth = source(0), source(0)
-	const isTouch = source(false)
-	local function updateInput()
-		isTouch(UserInputService.PreferredInput == Enum.PreferredInput.Touch)
-	end
-	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updateInput)
-	updateInput()
 	Vitals.trackHealth(player, health, maxHealth)
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 
@@ -188,10 +182,8 @@ local function mountAsync(props: HudConfig)
 			WeaponName = function()
 				return props.WeaponName
 			end,
-			IsTouch = isTouch,
-			Scale = function()
-				return 1
-			end,
+			IsTouch = Screen.isTouch,
+			Scale = Screen.uiScale,
 		})
 		Vide.effect(function()
 			gui.Enabled = isPlaying()

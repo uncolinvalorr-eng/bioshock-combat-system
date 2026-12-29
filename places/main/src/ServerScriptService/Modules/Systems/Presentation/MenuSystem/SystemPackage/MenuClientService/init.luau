@@ -6,6 +6,7 @@ const UserInputService = game:GetService("UserInputService")
 const Vide = require("@game/ReplicatedStorage/Packages/Vide")
 
 const MenuCamera = require("@self/_MenuCamera")
+const Screen = require("@game/ServerScriptService/Modules/Utilities/Screen")
 
 const create = Vide.create
 const source = Vide.source
@@ -51,13 +52,18 @@ local function selectRow(name: string)
 	lastRow[page()] = name
 end
 
+-- A gamepad needs something selected before its buttons do anything.
+local function selectForGamepad()
+	if page() ~= "None" and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = buttons[lastRow[page()]]
+	end
+end
+
 local function open(name: Page, view: CFrame)
 	page(name)
 	selected(lastRow[name])
 	MenuCamera.moveMenuTo(view, config.Views.Corner)
-	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		GuiService.SelectedObject = buttons[lastRow[name]]
-	end
+	selectForGamepad()
 end
 
 type RowProps = {
@@ -75,7 +81,9 @@ local function row(props: RowProps): GuiButton
 	const button = create("TextButton")({
 		Name = props.Name,
 		LayoutOrder = props.Order,
-		Size = UDim2.new(1, 0, 0, 60),
+		Size = function()
+			return UDim2.new(1, 0, 0, if Screen.isPhone() then 48 else 60)
+		end,
 		BackgroundColor3 = BRASS,
 		BackgroundTransparency = function()
 			return if isSelected() then 0 else 1
@@ -145,7 +153,15 @@ local function sunburst()
 	return rays
 end
 
-type PanelProps = { Page: Page, Title: string, Side: number, Height: number, Children: { any } }
+type PanelProps = {
+	Page: Page,
+	Title: string,
+	Side: number,
+	Height: number,
+	-- A phone leaves the sunburst out and uses shorter rows.
+	PhoneHeight: number,
+	Children: { any },
+}
 
 local function panel(props: PanelProps)
 	const isOpen = function()
@@ -156,9 +172,22 @@ local function panel(props: PanelProps)
 	end, 0.2, 1)
 	return create("CanvasGroup")({
 		Name = props.Page,
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(props.Side, 0.5),
-		Size = UDim2.new(0.3, 0, 0, props.Height),
+		AnchorPoint = function()
+			return Vector2.new(if Screen.isPhone() then 0 else 0.5, 0.5)
+		end,
+		Position = function()
+			return if Screen.isPhone()
+				then UDim2.new(0, 16, 0.5, 0)
+				else UDim2.fromScale(props.Side, 0.5)
+		end,
+		Size = function()
+			return UDim2.new(
+				0.3,
+				0,
+				0,
+				if Screen.isPhone() then props.PhoneHeight else props.Height
+			)
+		end,
 		BackgroundColor3 = PANEL,
 		BackgroundTransparency = 0.08,
 		GroupTransparency = fade,
@@ -178,13 +207,18 @@ local function panel(props: PanelProps)
 			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(0, 12),
 			Size = UDim2.new(1, 0, 0, 142),
+			Visible = function()
+				return not Screen.isPhone()
+			end,
 			ClipsDescendants = true,
 			sunburst(),
 		}),
 		create("TextLabel")({
 			Name = "Title",
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(0, 158),
+			Position = function()
+				return UDim2.fromOffset(0, if Screen.isPhone() then 6 else 158)
+			end,
 			Size = UDim2.new(1, 0, 0, 50),
 			Text = props.Title,
 			FontFace = DECO,
@@ -194,8 +228,12 @@ local function panel(props: PanelProps)
 		create("Frame")({
 			Name = "Rows",
 			BackgroundTransparency = 1,
-			Position = UDim2.fromOffset(24, 220),
-			Size = UDim2.new(1, -48, 1, -240),
+			Position = function()
+				return UDim2.fromOffset(24, if Screen.isPhone() then 60 else 220)
+			end,
+			Size = function()
+				return UDim2.new(1, -48, 1, if Screen.isPhone() then -68 else -240)
+			end,
 			create("UIListLayout")({ Padding = UDim.new(0, 6) }),
 			props.Children,
 		}),
@@ -207,10 +245,13 @@ local function app()
 		Name = "Menu",
 		ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
 
+		create("UIScale")({ Scale = Screen.uiScale }),
+
 		panel({
 			Page = "Main",
 			Title = config.Title,
 			Height = 374,
+			PhoneHeight = 178,
 			Side = 0.27,
 			Children = {
 				row({ Name = "Play", Text = "Play", Order = 1, Activated = config.OnPlay }),
@@ -228,6 +269,7 @@ local function app()
 			Page = "Settings",
 			Title = "SETTINGS",
 			Height = 500,
+			PhoneHeight = 270,
 			Side = 0.27,
 			Children = {
 				row({
@@ -265,7 +307,7 @@ local function app()
 					Name = "Help",
 					LayoutOrder = 4,
 					BackgroundTransparency = 1,
-					Size = UDim2.new(1, 0, 0, 48),
+					Size = UDim2.new(1, 0, 0, 40),
 					Text = function()
 						return HELP[selected()] or ""
 					end,
@@ -291,9 +333,8 @@ local function showAsync()
 	MenuCamera.openMenu(config.Views.Main)
 	Vide.mount(app, playerGui)
 	page("Main")
-	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		GuiService.SelectedObject = buttons.Play
-	end
+	selectForGamepad()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(selectForGamepad)
 	UserInputService.InputBegan:Connect(function(input: InputObject)
 		if input.KeyCode == Enum.KeyCode.ButtonB and page() == "Settings" then
 			open("Main", config.Views.Main)

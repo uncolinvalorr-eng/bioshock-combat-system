@@ -14,18 +14,26 @@ const DRAIN = 25
 const REFILL = 15
 
 const stamina = Vide.source(MAX_STAMINA)
+const isSprintOn = Vide.source(false)
 
 local Module = {
 	Stamina = stamina,
 	MaxStamina = MAX_STAMINA,
+	IsSprintOn = isSprintOn,
 }
 
-local wantsSprint = false
 const blockers: { () -> boolean } = {}
 
 -- Sprinting stops while any registered function returns true.
 function Module:AddBlocker(isBlocked: () -> boolean)
 	table.insert(blockers, isBlocked)
+end
+
+--[[
+	Turns sprinting on or off, for a button that is tapped instead of held.
+]]
+function Module:ToggleSprint()
+	isSprintOn(not isSprintOn())
 end
 
 local function isBlocked(): boolean
@@ -43,10 +51,12 @@ local function step(deltaTime: number)
 	if not humanoid then
 		return
 	end
-	const isSprinting = wantsSprint
-		and stamina() > 0
-		and humanoid.MoveDirection.Magnitude > 0.1
-		and not isBlocked()
+	-- Running out ends the sprint. Otherwise each frame would refill a sliver and
+	-- spend it, and the speed would flicker.
+	if stamina() <= 0 then
+		isSprintOn(false)
+	end
+	const isSprinting = isSprintOn() and humanoid.MoveDirection.Magnitude > 0.1 and not isBlocked()
 	humanoid.WalkSpeed = if isSprinting then SPRINT_SPEED else WALK_SPEED
 	const change = if isSprinting then -DRAIN else REFILL
 	stamina(math.clamp(stamina() + change * deltaTime, 0, MAX_STAMINA))
@@ -59,12 +69,12 @@ end
 function Module:Start()
 	UserInputService.InputBegan:Connect(function(input: InputObject, isHandled: boolean)
 		if isSprintKey(input) and not isHandled then
-			wantsSprint = true
+			isSprintOn(true)
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input: InputObject)
 		if isSprintKey(input) then
-			wantsSprint = false
+			isSprintOn(false)
 		end
 	end)
 	RunService.PreSimulation:Connect(step)

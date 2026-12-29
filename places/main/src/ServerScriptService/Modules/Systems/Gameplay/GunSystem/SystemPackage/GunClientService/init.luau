@@ -54,6 +54,7 @@ local jolt = 0
 local lastShotAt = -math.huge
 local reloadStart: number? = nil
 local readyAt = 0
+local reloadCurrent: (() -> ())? = nil
 local holes: { BasePart } = {}
 local holeCount = 0
 
@@ -75,6 +76,23 @@ end
 -- Tilts the view for a moment, as when the player is hurt.
 function Module:Jolt()
 	jolt = 1
+end
+
+function Module:SetFiring(newIsFiring: boolean)
+	isFiring = newIsFiring
+end
+
+--[[
+	Turns aiming on or off, for a button that is tapped instead of held.
+]]
+function Module:ToggleAim()
+	isAiming = not isAiming
+end
+
+function Module:Reload()
+	if reloadCurrent then
+		reloadCurrent()
+	end
 end
 
 function Module:GetLastShotTime(): number
@@ -155,6 +173,8 @@ local function start(character: Model, gun: GunTypes.GunStats)
 		lastFrame = 0
 		GunNetwork.Reload:FireServer()
 	end
+
+	reloadCurrent = reload
 
 	local function fire(now: number)
 		if ammo() <= 0 then
@@ -305,6 +325,9 @@ local function start(character: Model, gun: GunTypes.GunStats)
 			connection:Disconnect()
 		end
 		view.Model:Destroy()
+		if reloadCurrent == reload then
+			reloadCurrent = nil
+		end
 		isFiring = false
 		isAiming = false
 		reloadStart = nil
