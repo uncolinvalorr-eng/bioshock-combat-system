@@ -18,6 +18,8 @@ Run everything from the repo root.
 - `rokit install` after `rokit.toml` changes, and `pesde install` after either `pesde.toml` changes.
 - `rojo serve places/main/default.project.json` syncs a place into Studio. Connect from the Rojo
   plugin in your own dev place for it.
+- VS Code starts that server when the folder opens (`tools/serve.ps1`). Before starting work, check that
+  port 34872 is listening, and run the script in the background when it isn't.
 - Specs run in Studio against the dev place, once Rojo has synced the files.
 
 A change is done when these all pass, for each place it touches (shown for `main`; use the place's
