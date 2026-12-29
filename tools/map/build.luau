@@ -183,6 +183,10 @@ do
 	anchorAt("Drip", CFrame.new(position)):AddTag("Drip")
 end
 
+local drumFire = anchorAt("DrumFire", CFrame.new(-9.2, 4.3, -25))
+drumFire:SetAttribute("Scale", 0.8)
+drumFire:AddTag("SmallFire")
+
 -- The game fills this with terrain water, which a model file can't hold.
 local water = anchorAt("Water", CFrame.new(WATER.Position))
 water.Size = WATER.Size

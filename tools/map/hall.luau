@@ -389,6 +389,27 @@ for _, bottle in { { -8.8, -60.4, 0.9 }, { -8.2, -61.3, 1.15 }, { -4.6, -60.7, 1
 	table.insert(pieces, piece)
 end
 
+-- An oil drum somebody lit to keep warm
+local DRUM = { X = -9.2, Z = -25 }
+for _, layer in
+	{
+		{ "Drum", 1, 4, 2.2, "CorrodedMetal", RUST },
+		{ "DrumBand", 1.9, 2.05, 2.34, "CorrodedMetal", RUST },
+		{ "DrumBand", 2.95, 3.1, 2.34, "CorrodedMetal", RUST },
+		{ "Embers", 3.8, 4.04, 1.9, "CrackedLava", { 200, 104, 44 } },
+	}
+do
+	local bottom, top, width = layer[2] :: number, layer[3] :: number, layer[4] :: number
+	table.insert(pieces, {
+		Name = layer[1] :: string,
+		Size = v(top - bottom, width, width),
+		CFrame = CFrame.new(DRUM.X, (bottom + top) / 2, DRUM.Z) * CFrame.Angles(0, 0, math.pi / 2),
+		Material = layer[5] :: string,
+		Color = layer[6] :: { number },
+		Shape = "Cylinder" :: "Cylinder",
+	})
+end
+
 -- Door at the far end with a sunburst above it
 box("DoorFrame", v(-4.2, 1, -68), v(4.2, 10.6, -67.4), "Metal", BRASS)
 box("DoorLeft", v(-3.4, 1, -67.4), v(-0.06, 9.8, -67.1), "CorrodedMetal", { 70, 74, 66 })
