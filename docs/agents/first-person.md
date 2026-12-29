@@ -20,6 +20,7 @@ Read only the ones the task needs.
 | `first-person/view-model.md` | Building or moving the arms and weapon the player sees |
 | `first-person/reload-animation.md` | Animating a reload |
 | `first-person/joints-by-code.md` | Writing `Transform` on a character or enemy: a raised arm, a shake, a head that follows the aim |
+| `first-person/plasmid-hands.md` | Animating a power in the player's hand: idle, equip, cast, and glow |
 
 ## What a view model is
 

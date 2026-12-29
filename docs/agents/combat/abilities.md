@@ -63,8 +63,9 @@ Only Shock is tested.
 | Look | `vfx/lightning.md` | `vfx/small-fire.md` at scale 0.3 in the hand | `vfx/bursts.md` |
 
 - Wait at least 0.4 seconds between any two abilities. That also keeps the lightning inside its flashing limit.
-- **Open question for the person: how energy comes back.** The test build refills 4 a second, so a Shock takes 5 seconds to earn. The other choice is no refill and pickups of 25 (ours, untested), which makes
-  players search rooms. It decides how the whole game plays, so don't settle it without them.
+- **Energy refills slowly, at 4 a second**, so a Shock takes 5 seconds to earn. The person chose this for the test and
+  the foundation. How energy comes back in the finished game is left for later, so don't ask about it again.
+- How the hand moves for a power is in `first-person/plasmid-hands.md`.
 - A boss is stunned for a quarter of the time, and not again for 5 seconds.
 
 ## Code for the rules (server)
