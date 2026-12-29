@@ -32,7 +32,8 @@ Sizes and centers are in pixels, measured left and up from the bottom right corn
    that slides onto the button can also press it.
 3. **Release from `UserInputService.InputEnded`, matched by the same `InputObject`.** The finger often lifts somewhere else, and
    then the frame's own `InputEnded` can't be trusted to stop the gun.
-4. **Release everything when the character dies** (ours, untested), or a held Fire can carry over to the next life.
+4. **Release everything when the character dies.** Without it, the Fire button stayed lit. With `releaseAll` in `Humanoid.Died`, the button
+   turned off and the gun didn't fire after the respawn (tested, holding Fire while dying). The gun should also stop itself on death.
 
 ## Code
 

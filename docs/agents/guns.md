@@ -34,6 +34,17 @@ glowing trail is only decoration, drawn afterwards.
 4. It tells the server where the shot started, its direction, and which part it hit, if any.
 5. The server checks the claim, applies the damage, and tells the other clients to draw the shot.
 
+## Three server rules every gun needs
+
+All tested in Studio by one player on one PC, 2026-12-29:
+
+1. **Give a full gun on every `Player.CharacterAdded`, and send the new count.** Otherwise a player who uses all 200 bullets has none for the
+   rest of the session. Tested: 33 loaded and 156 in reserve before dying, 40 and 160 after.
+2. **When the server refuses a shot, send the real count back.** The player's screen already counted that shot down. Tested by setting the
+   screen to 5 during a reload: it returned to the real 36.
+3. **Destroy the shooter's `ForceField` on their first accepted shot**, so spawn protection can't be used to attack. Tested: the shield was
+   there at 1 second and gone after firing. `enemies.md` covers giving the shield.
+
 ## The effects of one shot
 
 | Effect | Tutorial's value |

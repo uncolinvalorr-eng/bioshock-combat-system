@@ -7,6 +7,14 @@ before adding water. Property meanings are in Roblox's
 The advice comes from one tutorial, with its settings read off the screen. Items marked **(ours)** are
 this guide's own, for this game. Only the flooded room and the puddle have been tried in Studio (2026-12-29, one PC).
 
+## Parts in their own files
+
+Read only the ones the task needs.
+
+| File | Read it when |
+|---|---|
+| `water/caustics.md` | Adding the moving light that water throws on ceilings, walls, and floors |
+
 ## What makes water look real
 
 1. **Finish the bottom first.** Shallow water is clear, so players see the floor, walls, and anything
@@ -89,6 +97,9 @@ terrain.WaterWaveSpeed = 4
 
    Tested in Studio on 2026-12-29: clear green water, with the floor and steps showing through. The first try, color 58, 54, 40
    with transparency 0.7, looked like opaque mud.
+   **Extend the block 4 studs into the walls and the floor below.** Filled exactly to the walls, the water sloped down at its edges, to 1.55 studs
+   too low beside the wall. Extended by one 4-stud block, all 4 measured points were level, even 0.3 studs from a wall. A player on the floor over the
+   hidden water kept running normally (all tested 2026-12-29).
 4. **Keep every step and floor off the water's level.** A top level with the surface flickers (z-fighting). Count the
    water as one more surface when checking for overlaps.
 5. Add the wet band: a strip 0.5 to 1 stud tall above the surface, darker and smoother than the wall.
@@ -116,7 +127,7 @@ For the sea through a window. In the tutorial's gallery, the best underwater sce
 - Fog in the water's color that swallows everything past the middle distance. Start with `Atmosphere.Density`
   0.45, `Color` 60, 110, 115, and `Decay` 10, 35, 45.
 - Very few lights, each with a visible glow, so buildings show as dark shapes.
-- A moving pattern of light on the surface or walls, made with an animated texture.
+- A moving pattern of light on the surface or walls (`water/caustics.md`).
 - Seaweed or coral close to the glass, for depth.
 
 Players can't go there, so build it from cheap shapes and fog instead of real water.

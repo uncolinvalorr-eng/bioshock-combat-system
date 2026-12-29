@@ -6,6 +6,17 @@ how the enemy's swing is timed are in `combat/building.md`, and damage and knock
 Values marked "tested" worked in our Studio playtest (one player, one PC, 2026-12-29). Two players are untested. Those marked "ours"
 are guesses.
 
+## Parts in their own files
+
+Read only the ones the task needs.
+
+| File | Read it when |
+|---|---|
+| `enemies/moving.md` | An enemy walks, patrols, or chases anywhere with pillars, counters, or walls |
+| `enemies/spacing.md` | More than one enemy can chase the same player |
+| `enemies/states.md` | An enemy patrols, or has more than 3 behaviors |
+| `enemies/bosses.md` | Making a boss, or adding a parry, a dodge, or a second phase |
+
 ## Starting numbers
 
 The melee enemy from the playtest:
@@ -18,7 +29,7 @@ The melee enemy from the playtest:
 | Wind-up, then recovery | 0.6, then 0.9 seconds |
 | Damage | 15 |
 | Thinks again every | 0.15 seconds |
-| Keeps looking after losing the player | 2 seconds |
+| Keeps looking after losing the player | 4 seconds. It was 2 before enemies could walk around obstacles |
 | Comes back after dying | 4 seconds, for testing only |
 
 ## Rules
@@ -29,10 +40,12 @@ The melee enemy from the playtest:
    27 health within seconds. Leave at least 10 studs to spare (ours): sight 26 means 36 or more.
 3. **Protect new characters for 3 seconds** with a `ForceField` whose `Visible` is false. Enemies must also skip anyone who has one,
    or they gather around the player and strike when it ends (tested).
+   Firing ends it early (`guns.md`).
 4. **Look from the eyes, not the feet.** Raycast from `root.Position` + 1.5 studs to the same height on the player, so low cover hides only the legs.
    Set `RespectCanCollide` so invisible triggers don't block the view.
-5. **When it loses the player, let it finish walking to the last place it saw them.** After 2 seconds, send it back to its post (tested).
+5. **When it loses the player, let it finish walking to the last place it saw them.** After 4 seconds, send it back to its post (tested).
    Without the wait, stepping behind a pillar for a moment resets it.
+6. **An enemy that loses health without a target goes to look.** Otherwise a player can shoot it from beyond its sight for free (`enemies/states.md`).
 
 ## Finding a player
 

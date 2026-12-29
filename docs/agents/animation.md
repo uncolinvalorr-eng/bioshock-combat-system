@@ -21,6 +21,7 @@ Read only the ones the task needs.
 |---|---|
 | `animation/cycles-and-idles.md` | Animating a walk, run, or idle |
 | `animation/attacks.md` | Animating an attack other players see |
+| `animation/lifting-and-props.md` | A character lifts, carries, throws, or picks up something |
 | `animation/blender-to-studio.md` | Scripting an animation in Blender, importing it, or playing it in the game |
 
 ## Setup
