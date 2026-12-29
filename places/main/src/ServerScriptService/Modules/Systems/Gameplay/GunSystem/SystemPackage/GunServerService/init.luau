@@ -44,7 +44,14 @@ local function onShoot(player: Player, origin: unknown, direction: unknown, hitP
 		return
 	end
 	if not Ammo.tryFire(gun, config.Gun, os.clock()) then
+		-- The player's screen already counted this shot down.
+		sendAmmo(player, false)
 		return
+	end
+	-- Attacking ends spawn protection.
+	const shield = character:FindFirstChildOfClass("ForceField")
+	if shield then
+		shield:Destroy()
 	end
 	sendAmmo(player, false)
 	if hitPart == nil then
@@ -61,11 +68,19 @@ local function onShoot(player: Player, origin: unknown, direction: unknown, hitP
 	GunNetwork.HitConfirmed:FireClient(player, isHead)
 end
 
-local function onPlayerAdded(player: Player)
+local function giveFullGun(player: Player)
 	if config then
 		guns[player] = { Ammo = config.Gun.Magazine, Reserve = config.Gun.Reserve, ReadyAt = 0 }
 		sendAmmo(player, false)
 	end
+end
+
+-- Every life starts with a full gun. Nothing in the map gives ammo back.
+local function onPlayerAdded(player: Player)
+	giveFullGun(player)
+	player.CharacterAdded:Connect(function()
+		giveFullGun(player)
+	end)
 end
 
 function Module:Start()
