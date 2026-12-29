@@ -5,6 +5,16 @@ Roblox's rules come from its
 [mesh specifications](https://create.roblox.com/docs/art/modeling/specifications) and
 [export settings](https://create.roblox.com/docs/art/modeling/export-requirements).
 
+## Parts in their own files
+
+Read only the ones the task needs.
+
+| File | Read it when |
+|---|---|
+| `modeling/art-deco.md` | Making Art Deco pillars, trim, sunbursts, signs, or lamps |
+| `modeling/trees.md` | Making a tree, bush, cloud, coral, or rounded rock |
+| `modeling/weapons.md` | Making a sword, gun, or anything held in the hand |
+
 ## Roblox limits
 
 - 20,000 triangles at most per mesh. That is a limit, not a target: use the fewest that keep the
@@ -94,30 +104,6 @@ def z_fights(objects, gap=0.01, parallel=0.97):
     return bad
 ```
 
-## Trees, bushes, and other soft shapes
-
-This is the simple stylized version. The same steps suit clouds, coral, and rounded rocks.
-
-1. **Trunk:** start with an 8 to 10 sided cylinder. Extrude it up two or three times, scaling each ring
-   smaller, so it is wide at the base and thin at the top.
-2. **Bend it:** shift and tilt a middle ring or two. Add a very small random offset if it still looks
-   too perfect; too much tears the shape apart.
-3. **Branches:** duplicate a trunk ring, turn it to face the branch's direction, shrink it, then extrude.
-   Extruding straight from the trunk's own ring gives a flattened, lopsided branch.
-4. **More branches:** copy the first one, turn it around the trunk, and change its height, tilt, and
-   size. Check from above that they spread evenly. One extra ring lets a branch bend.
-5. **Leaves:** put a ball on each branch end (icosphere, 2 subdivisions), one clearly larger than the
-   rest. Pull a few faces with proportional editing so none is a perfect ball.
-6. **Merge them:** join the balls and add a Remesh modifier set to Voxel. A larger voxel size gives
-   fewer faces: 0.2 on a ball of radius 1 gave 430. Start large, since a tiny size or a high octree depth can freeze Blender. Apply it,
-   triangulate, and merge stray vertices by hand.
-7. **Shading:** flat for a faceted look. For a soft look, shade smooth and mark a few edges sharp, or
-   smooth by angle (about 50 degrees suited a 10-sided trunk).
-8. Sink the branch ends well into the leaves, and delete end caps no one can see. Close any end that
-   can be seen.
-
-Judge the height against the leaves: a long bare trunk with a small top looks like a savanna tree.
-
 ## Coloring with one palette image
 
 For simple props, use one small image of color swatches in place of a texture per model.
@@ -130,29 +116,6 @@ For simple props, use one small image of color swatches in place of a texture pe
 - Share the palette between all props. That keeps colors matching and saves memory. Make our own
   palette once the game's style is chosen.
 - Join the parts into one mesh for this. Keep them separate only if Studio will color each one.
-
-## Weapons
-
-1. Trace the reference's outline on a flat plane, using few vertices, and mirror it down the middle.
-   Fix a crooked reference by eye instead of copying it.
-2. Pull the center line or faces out for thickness, then mark the hard edges sharp.
-3. For curved guards and handles, keep a Subdivision modifier on while shaping and crease the edges
-   that stay hard (`Shift+E`). Apply it at the end and dissolve every loop that doesn't change the shape.
-4. Make guards, gems, and straps thicker than the drawing. A blocky arm hides thin parts, so check the
-   size in a character's hand.
-5. Build a handle wrap by duplicating a loop of the handle, scaling it out, and angling it. Delete
-   faces that no one can see.
-6. Paint small scratches and engravings into the color or normal map. Model only chips that change
-   the outline, and add them after the mirror is applied so the sides differ.
-7. Unwrap with the mirror still on to share texture space. Apply the mirror first where the two sides
-   need different paint.
-8. Give the handle its own mesh and texture only if one texture looks blurry, since each extra one
-   costs memory.
-9. Before export: apply modifiers, merge by distance, triangulate last, and join parts that share a
-   texture.
-
-Metal looks right only with reflections and suitable lighting. Test it in the game's own lighting
-before settling on roughness. Painted color looks the same almost anywhere.
 
 ## Subdivision is not for the export
 

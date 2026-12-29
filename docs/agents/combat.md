@@ -9,7 +9,7 @@ body animation with the same timing. `first-person.md` covers the arms and the f
 The feel and the numbers come from one tutorial: a three-hit sword combo on an R6 character. Its code isn't
 safe for a multiplayer game, so the build section is our own design. Only the enemy attack marked "playtest" is tested here. Treat
 the numbers as a starting point and agree on the final ones with the person. Points marked "(ours)" are our
-own advice. Guns are in `guns.md`. Abilities, blocking, dodging, and enemy AI are not covered yet.
+own advice. Guns are in `guns.md`. Enemies that notice and chase are in `enemies.md`. Abilities, blocking, and dodging are not covered yet.
 
 ## Parts in their own files
 

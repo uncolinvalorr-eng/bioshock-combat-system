@@ -13,6 +13,7 @@ Read only the ones the task needs.
 |---|---|
 | `ui-design/main-menu.md` | Building or changing the menu or its settings pages |
 | `ui-design/hud.md` | Building or changing health, ammo, or the hurt mark |
+| `ui-design/touch-buttons.md` | Adding or moving a button for phones, such as Fire or Reload |
 
 ## Style
 

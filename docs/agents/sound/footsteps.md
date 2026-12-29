@@ -126,7 +126,8 @@ teleports, respawns, streaming, and cleanup.
 | Two of three enemies had created `Step` sounds | Why the third had none. A `Step` sound is made only once an enemy has walked within 80 studs of the camera |
 | | How it sounds, whether the bob and the sound line up, 60 FPS and up, and other players' steps |
 
-`getOwnWalker` was added after that playtest. It passed the same checks outside Roblox, but hasn't run in Studio.
+`getOwnWalker` was added after that and tested in a later playtest: it returned your walker after the first spawn and drove the bob.
+It hasn't been checked after a respawn.
 
 ```lua
 const Players = game:GetService("Players")

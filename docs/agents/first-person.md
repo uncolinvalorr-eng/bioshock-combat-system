@@ -76,6 +76,16 @@ The video's pickaxe pokes through a wall when you walk up to it. Two ways to sto
 
 Try the first one first.
 
+## Sprinting
+
+From our playtest (2026-12-29): walk at 16, sprint at 22, 100 stamina, minus 25 a second while sprinting and plus 15 a second otherwise.
+
+- **When stamina reaches 0, turn sprint off until the player presses it again.** Checking only `stamina > 0` refills a sliver and
+  spends it on the next frame, so the speed flickered between 16 and 22 every frame.
+- Drain only while `Humanoid.MoveDirection.Magnitude` is over 0.1, and stop sprinting while aiming.
+- **Check:** hold sprint until it's empty and count `WalkSpeed` changes. After the fix there were exactly 2: up once, down once.
+- A phone uses an on and off button (`ui-design/touch-buttons.md`).
+
 ## What first person changes elsewhere (ours)
 
 - **Aim:** attacks go where the camera looks, not only where the body faces. `combat.md` has the check.
