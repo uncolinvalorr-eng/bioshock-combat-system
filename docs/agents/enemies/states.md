@@ -94,12 +94,13 @@ In the order the transitions should be checked:
 - **Notice** is a short beat where it stops, turns, and makes one sound. The player learns they've been seen.
 - **An enemy shot from beyond its sight must react.** Ours stood still until we added the health row above.
 - `Attack` leaves only by its own timer or a stun, so a player who steps out of reach can't cancel a swing.
+- **Stunned is set by the stun function, not by this loop.** The loop can still be waiting on an attack, and showed it 0.7 to 0.9 seconds late. See `combat/abilities.md`.
 - Leaving Chase or Attack for anything but each other calls `leaveRing`.
 - Death isn't a state: stop the loop on `Humanoid.Died`.
 
 ## Patrols
 
-Idle pauses, tagged patrol points, and the stunned state aren't in the playable test yet, so this section is untested.
+Idle pauses and tagged patrol points aren't in the playable test yet, so this section is untested.
 
 - Put parts at the points and tag them, with a number attribute `Order` starting at 1. Read them once at the start, sorted by it.
 - Pick the next point with `pickNextPoint`. Going to a neighbor on either side looks less mechanical than a fixed loop, and players

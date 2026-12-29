@@ -95,7 +95,8 @@ After each step, toggle the effect off and on. If the scene looks better without
 ## In this project
 
 - `Lighting` isn't in the project file yet. `lighting/project-file.md` has what to add, and what we found when testing it.
-- **Wait 15 seconds after pressing Play** before judging the lighting. It starts black or half lit.
+- **Wait 30 seconds after pressing Play** before judging the lighting (30 is ours). It starts dark and shiny, and becomes brighter and more matte between about 10 and 25 seconds.
+- **Check every room in both looks,** the early one and the later one. Details are in `lighting/project-file.md`.
 
 Don't insert free models or plugins from the Creator Store without asking the person. Check any free
 model for scripts before keeping it.

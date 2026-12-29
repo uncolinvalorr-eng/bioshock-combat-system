@@ -56,6 +56,12 @@ Found in a test in Studio (December 2026):
   notice about a sunset lighting feature on every play. The likely cause is Roblox's retired
   Compatibility lighting.
 - Game scripts can't set `LightingStyle`: it errors. Set it in the project file or in Studio.
-- **Wait 15 seconds after pressing Play** before judging, changing, or taking a screenshot of the lighting. For about the first 10
+- **The look changes by itself after pressing Play.** Studio's graphics quality is on Automatic. With no effects playing, a playtest starts dark and shiny. Between
+  about 10 and 25 seconds it turns brighter and more matte, starting at the far end of the room and moving toward the camera. No light and no `Lighting` property
+  changes. So check a room in both looks, and wait 30 seconds (ours) before judging, changing, or taking a screenshot of the lighting.
+- An earlier note, which may be the same thing: for about the first 10
   seconds our hall (`Realistic`) was black or half lit, with only `Neon` showing. We saw it in two runs in Studio on
   2026-12-29. The cause is unknown, and we haven't checked the Roblox app.
+- **Seen once, cause unknown:** in one of five starts, all lighting vanished for at least 3 seconds, `Ambient` too, while neon, fire, and UI stayed visible. Then it came
+  back. The lights and the `Lighting` properties read normal afterward. Brief lights alone, bolts alone, and two exact repeats didn't bring it back. Don't build a rule on
+  this. If it happens again, note the time since Play and what was on screen.
