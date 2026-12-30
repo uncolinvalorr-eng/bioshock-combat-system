@@ -34,7 +34,7 @@ mouse (phones and tablets), **Full** for everything else.
 
 | Tag | On Phone | Put it on |
 |---|---|---|
-| `FullGraphicsOnly` | Hidden or turned off | Short extra lights in a lamp, window fill spots, beams, lamp glow, dust, fake-shadow decals, `DepthOfFieldEffect`, `SunRaysEffect` |
+| `FullGraphicsOnly` | Hidden or turned off | Short extra lights in a lamp, window fill spots, beams, lamp glow, dust, fake-shadow decals, `BloomEffect`, `DepthOfFieldEffect`, `SunRaysEffect`, small scenery outside the map |
 | `FullGraphicsShadows` | Stays, casts no shadow | Lights whose shadow is only for looks, small props |
 
 Tag the light, beam, emitter, decal, part, or effect itself, not the folder or model around it. Leave it

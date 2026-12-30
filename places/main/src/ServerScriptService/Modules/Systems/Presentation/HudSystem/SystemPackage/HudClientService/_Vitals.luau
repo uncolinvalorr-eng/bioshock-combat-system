@@ -6,6 +6,9 @@ const spring = Vide.spring
 
 const LOW_HEALTH = 0.3
 const MARGIN = 24
+-- On a phone the touch buttons start 46 below the top, so the ammo count has to end
+-- above that.
+const PHONE_TOP = 4
 
 export type Source<T> = Vide.Source<T>
 export type HudProps = {
@@ -21,6 +24,7 @@ export type HudProps = {
 	WeaponName: () -> string,
 	UsesAmmo: () -> boolean,
 	IsTouch: () -> boolean,
+	IsPhone: () -> boolean,
 	Scale: () -> number,
 }
 
@@ -45,6 +49,8 @@ export type BarProps = {
 	Maximum: () -> number,
 	Color: Color3,
 	Height: number,
+	PhoneHeight: number,
+	IsPhone: () -> boolean,
 	HasNumber: boolean,
 	-- Written at the right end of the bar.
 	Caption: (() -> string)?,
@@ -61,7 +67,11 @@ local function vitalBar(props: BarProps): Frame
 
 	return create("Frame")({
 		Name = props.Name,
-		Size = UDim2.fromOffset(280, props.Height),
+		Size = function()
+			return if props.IsPhone()
+				then UDim2.new(1, 0, 0, props.PhoneHeight)
+				else UDim2.new(1, 0, 0, props.Height)
+		end,
 		BackgroundColor3 = Color3.fromRGB(16, 18, 18),
 		BackgroundTransparency = 0.25,
 		LayoutOrder = props.LayoutOrder,
@@ -90,7 +100,9 @@ local function vitalBar(props: BarProps): Frame
 				const isLow = fill() > 0 and fill() < LOW_HEALTH
 				return `{if isLow then "LOW " else ""}{math.ceil(props.Current())}`
 			end,
-			TextSize = 21,
+			TextSize = function()
+				return if props.IsPhone() then 18 else 21
+			end,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			ZIndex = 3,
 		}),
@@ -99,7 +111,9 @@ local function vitalBar(props: BarProps): Frame
 			Size = UDim2.new(1, -16, 1, 0),
 			Position = UDim2.fromOffset(8, 0),
 			Text = props.Caption,
-			TextSize = 18,
+			TextSize = function()
+				return if props.IsPhone() then 16 else 18
+			end,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			ZIndex = 3,
 		}),
@@ -112,7 +126,10 @@ local function hud(props: HudProps): ScreenGui
 		return if props.IsTouch() then 0 else 1
 	end
 	local function getOffset(): number
-		return if props.IsTouch() then MARGIN else -MARGIN
+		if not props.IsTouch() then
+			return -MARGIN
+		end
+		return if props.IsPhone() then PHONE_TOP else MARGIN
 	end
 
 	return create("ScreenGui")({
@@ -128,20 +145,30 @@ local function hud(props: HudProps): ScreenGui
 			Position = function()
 				return UDim2.new(0, MARGIN, getEdge(), getOffset())
 			end,
-			Size = UDim2.fromOffset(280, 72),
+			Size = function()
+				return if props.IsPhone()
+					then UDim2.fromOffset(200, 58)
+					else UDim2.fromOffset(280, 72)
+			end,
 			BackgroundTransparency = 1,
 			-- The maximum is 0 until the first character loads.
 			Visible = function()
 				return props.MaxHealth() > 0
 			end,
 
-			create("UIListLayout")({ Padding = UDim.new(0, 6) }),
+			create("UIListLayout")({
+				Padding = function()
+					return UDim.new(0, if props.IsPhone() then 4 else 6)
+				end,
+			}),
 			vitalBar({
 				Name = "Health",
 				Current = props.Health,
 				Maximum = props.MaxHealth,
 				Color = Color3.fromRGB(176, 42, 34),
 				Height = 28,
+				PhoneHeight = 24,
+				IsPhone = props.IsPhone,
 				HasNumber = true,
 				LayoutOrder = 1,
 			}),
@@ -151,6 +178,8 @@ local function hud(props: HudProps): ScreenGui
 				Maximum = props.MaxPower,
 				Color = Color3.fromRGB(38, 104, 150),
 				Height = 24,
+				PhoneHeight = 20,
+				IsPhone = props.IsPhone,
 				HasNumber = true,
 				Caption = props.PowerName,
 				LayoutOrder = 2,
@@ -161,6 +190,8 @@ local function hud(props: HudProps): ScreenGui
 				Maximum = props.MaxStamina,
 				Color = Color3.fromRGB(190, 146, 78),
 				Height = 8,
+				PhoneHeight = 6,
+				IsPhone = props.IsPhone,
 				HasNumber = false,
 				LayoutOrder = 3,
 			}),
@@ -178,12 +209,16 @@ local function hud(props: HudProps): ScreenGui
 
 			label({
 				Name = "Ammo",
-				Size = UDim2.new(1, 0, 0, 40),
+				Size = function()
+					return UDim2.new(1, 0, 0, if props.IsPhone() then 32 else 40)
+				end,
 				Text = function()
 					return `{props.Ammo()} / {props.Reserve()}`
 				end,
 				Visible = props.UsesAmmo,
-				TextSize = 36,
+				TextSize = function()
+					return if props.IsPhone() then 28 else 36
+				end,
 				TextXAlignment = Enum.TextXAlignment.Right,
 			}),
 			label({

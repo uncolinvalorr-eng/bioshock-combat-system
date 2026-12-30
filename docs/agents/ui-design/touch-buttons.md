@@ -7,20 +7,26 @@ or sprint. From our playtest (Studio's device simulator, one player, 2026-12-29)
 
 ## Layout
 
-Sizes and centers are in pixels, measured left and up from the bottom right corner of a `ScreenGui` with
+**Keep at most four of our buttons near the aiming thumb.** Eight filled the right side, and the person had no room left to move
+the finger and aim. A drag that starts on a button presses it. Put what a player taps less often in the top corners, beside the number it changes.
+
+Sizes and centers are in pixels, measured from the corner inward, in a `ScreenGui` with
 `ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets`.
 
-| Button | Width | Center, left and up | Press |
-|---|---|---|---|
-| Fire | 84 | 152, 66 | Held |
-| Aim | 60 | 60, 130 | Turns on and off |
-| Reload | 70 | 134, 154 | Once |
-| Run | 60 | 234, 54 | Turns on and off |
-| Roblox's jump button (measured) | 70 | 60, 55 | Leave it clear |
+| Button | Corner | Size | Center on a phone | Center on a tablet | Press |
+|---|---|---|---|---|---|
+| Fire | Bottom right | 84 x 84 | 152, 66 | Same, see below | Held |
+| Aim | Bottom right | 54 x 54 | 60, 128 | Same | Turns on and off |
+| Power | Bottom right | 60 x 60 | 128, 148 | Same | Once |
+| Dash | Bottom right | 54 x 54 | 198, 126 | Same | Once |
+| Reload | Top right, beside the ammo | 72 x 44 | 180, 26 | 216, 44 | Once |
+| Swap | Top right | 56 x 44 | 252, 26 | 288, 44 | Once |
+| Next (power) | Top left, beside the power bar | 56 x 44 | 260, 26 | 340, 60 | Once |
+| Run | Top left, under the bars | 56 x 44 | 52, 90 | 52, 126 | Turns on and off |
+| Roblox's jump button (measured) | Bottom right | 70 x 70 | 60, 55 | 110, 150, and 120 wide | Leave it clear |
 
-- At 780 x 360 and 667 x 375, none of them overlap each other or the jump button (tested).
-- **On a short side over 500 px**, Roblox draws a bigger jump button. We scale the whole group by 120 / 70 and raise it 56 px.
-  This is calculated and **not tested**, so check a tablet before trusting it.
+- **On a short side over 500 px**, Roblox draws a bigger jump button. We scale the bottom right group by 1.4 and move it 26 px left and 73 px up (the jump button is centered 110 left and 150 up, measured).
+  Scaling by 120 / 70, like the jump button, covered half of a 960 x 600 tablet and put POWER beside the crosshair. Under 1.34, Aim touches the jump button.
 - Show the group only while the character is alive and `UserInputService.PreferredInput` is `Touch`.
 - Light a toggle while it's on: ours goes from 0.45 to 0.15 transparency and changes color.
 
