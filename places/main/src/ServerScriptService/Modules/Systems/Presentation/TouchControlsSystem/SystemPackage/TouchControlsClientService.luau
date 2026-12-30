@@ -1,6 +1,8 @@
 --!strict
 
+const GuiService = game:GetService("GuiService")
 const Players = game:GetService("Players")
+const TweenService = game:GetService("TweenService")
 const UserInputService = game:GetService("UserInputService")
 
 const Vide = require("@game/ReplicatedStorage/Packages/Vide")
@@ -23,6 +25,10 @@ const SMALL_SHORT_SIDE = 500
 const LARGE_SCALE = 1.4
 -- Keeps the group centered on the larger jump button.
 const LARGE_SHIFT = Vector2.new(26, 73)
+-- A held button grows, so it shows around the thumb. Any more and Aim touches the
+-- jump button on a tablet.
+const HELD_SCALE = 1.1
+const HELD_PERIOD = 0.12
 
 -- Thumb is the bottom right corner, around Roblox's jump button. The top corners
 -- hold what a player taps less often, so the thumb has room to aim.
@@ -39,6 +45,11 @@ type ButtonProps = {
 	TabletCenter: Vector2?,
 	-- Lights the button while a toggle is on.
 	IsOn: (() -> boolean)?,
+	-- Hides the button while it can't do anything.
+	IsShown: (() -> boolean)?,
+	-- Seconds until the button works again after LastUsedAt, an os.clock time.
+	Cooldown: number?,
+	LastUsedAt: (() -> number)?,
 	Pressed: () -> (),
 	Released: (() -> ())?,
 }
@@ -54,17 +65,72 @@ function Module:AddButton(props: ButtonProps)
 	table.insert(buttons, props)
 end
 
+type ShadeProps = {
+	Size: Vector2,
+	Cooldown: number,
+	LastUsedAt: () -> number,
+}
+
+-- A dark cover that drains downward until the button works again.
+local function cooldownShade(props: ShadeProps): Frame
+	const clip = create("Frame")({
+		Name = "Cooldown",
+		Active = false,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.fromScale(0, 1),
+		Size = UDim2.fromScale(1, 0),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		ZIndex = 2,
+
+		create("Frame")({
+			Active = false,
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.fromScale(0, 1),
+			-- In pixels, so it stays round while the frame around it shrinks.
+			Size = UDim2.fromOffset(props.Size.X, props.Size.Y),
+			BackgroundColor3 = Color3.new(),
+			BackgroundTransparency = 0.35,
+			create("UICorner")({ CornerRadius = UDim.new(1, 0) }),
+		}),
+	}) :: Frame
+
+	Vide.effect(function()
+		const left = props.LastUsedAt() + props.Cooldown - os.clock()
+		if left <= 0 then
+			return
+		end
+		clip.Size = UDim2.fromScale(1, left / props.Cooldown)
+		const drain = TweenService:Create(
+			clip,
+			TweenInfo.new(left, Enum.EasingStyle.Linear),
+			{ Size = UDim2.fromScale(1, 0) }
+		)
+		drain:Play()
+		Vide.cleanup(function()
+			drain:Cancel()
+		end)
+	end)
+
+	return clip
+end
+
 local function touchButton(props: ButtonProps): Frame
 	const isHeld = source(false)
 	local function isLit(): boolean
 		return isHeld() or (props.IsOn ~= nil and props.IsOn())
 	end
 
+	const scale = Vide.spring(function()
+		return if isHeld() and not GuiService.ReducedMotionEnabled then HELD_SCALE else 1
+	end, HELD_PERIOD)
+
 	-- A frame that isn't Active lets the same finger keep turning the camera, so
 	-- a player can fire and aim with one thumb.
 	return create("Frame")({
 		Name = props.Name,
 		Active = false,
+		Visible = if props.IsShown then props.IsShown else true,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = function()
 			const center = if Screen.isPhone()
@@ -99,6 +165,7 @@ local function touchButton(props: ButtonProps): Frame
 			end
 		end,
 
+		create("UIScale")({ Scale = scale }),
 		create("UICorner")({ CornerRadius = UDim.new(1, 0) }),
 		create("UIStroke")({ Color = BRASS, Thickness = 2 }),
 		create("TextLabel")({
@@ -111,6 +178,13 @@ local function touchButton(props: ButtonProps): Frame
 				return if isLit() then PANEL else CREAM
 			end,
 		}),
+		if props.Cooldown and props.LastUsedAt
+			then cooldownShade({
+				Size = props.Size,
+				Cooldown = props.Cooldown,
+				LastUsedAt = props.LastUsedAt,
+			})
+			else nil,
 	}) :: Frame
 end
 

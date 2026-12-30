@@ -40,6 +40,7 @@ function Module:Init()
 		Size = Vector2.new(54, 54),
 		Center = Vector2.new(60, 128),
 		IsOn = GunClientService.IsAiming,
+		IsShown = GunClientService.UsesAmmo,
 		Pressed = function()
 			GunClientService:ToggleAim()
 		end,
@@ -51,6 +52,7 @@ function Module:Init()
 		Size = Vector2.new(72, 44),
 		Center = Vector2.new(180, 26),
 		TabletCenter = Vector2.new(216, 44),
+		IsShown = GunClientService.UsesAmmo,
 		Pressed = function()
 			GunClientService:Reload()
 		end,
@@ -84,6 +86,8 @@ function Module:Init()
 		Corner = "Thumb",
 		Size = Vector2.new(54, 54),
 		Center = Vector2.new(198, 126),
+		Cooldown = DashClientService.Cooldown,
+		LastUsedAt = DashClientService.LastDashAt,
 		Pressed = function()
 			DashClientService:Dash()
 		end,

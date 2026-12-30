@@ -342,6 +342,14 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 		GunNetwork.Equip:FireServer(index)
 		weaponName(gun.Name)
 		usesAmmo(gun.Attack ~= "Swing")
+		-- The touch Aim button is hidden for the wrench, so a player couldn't turn
+		-- aiming off and the next gun would come out zoomed in.
+		if
+			gun.Attack == "Swing"
+			and UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		then
+			isAiming = false
+		end
 		const count = counts[index]
 		if count then
 			ammo(count.Ammo)
