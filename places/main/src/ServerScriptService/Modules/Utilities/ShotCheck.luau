@@ -1,4 +1,9 @@
 --!strict
+
+const Players = game:GetService("Players")
+
+const isTeammate = require("./isTeammate")
+
 local function readAim(value: unknown): Vector3?
 	if typeof(value) ~= "Vector3" then
 		return nil
@@ -14,8 +19,8 @@ end
 const MAX_ORIGIN_ERROR = 5
 const MAX_MISS = 4
 
--- Returns who was hit, or nil when the claim doesn't hold up. `walls` lists what
--- stops bullets, such as the map folder and workspace.Terrain.
+-- Returns who was hit, or nil when it's a teammate or the claim doesn't hold up.
+-- `walls` lists what stops bullets, such as the map folder and workspace.Terrain.
 local function checkHit(
 	shooter: Model,
 	origin: unknown,
@@ -39,6 +44,11 @@ local function checkHit(
 	const character = hitPart:FindFirstAncestorOfClass("Model")
 	const humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or character == shooter or humanoid.Health <= 0 then
+		return nil
+	end
+
+	const player = Players:GetPlayerFromCharacter(shooter)
+	if player and character and isTeammate(player.Team, character) then
 		return nil
 	end
 

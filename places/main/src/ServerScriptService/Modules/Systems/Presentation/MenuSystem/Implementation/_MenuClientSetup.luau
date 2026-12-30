@@ -16,10 +16,9 @@ function Module:Init()
 	MenuClientService:Configure({
 		Title = "THE MERIDIAN",
 		Views = {
-			Main = CFrame.lookAt(Vector3.new(5, 6.5, 1), Vector3.new(-3, 6.5, -30)),
-			Settings = CFrame.lookAt(Vector3.new(0.5, 7, -13), Vector3.new(13, 8.5, -17)),
-			-- Leads the move past the crates.
-			Corner = Vector3.new(2, 7.5, -8),
+			Main = CFrame.lookAt(Vector3.new(4, 8, 36), Vector3.new(-9, 9, 0)),
+			Settings = CFrame.lookAt(Vector3.new(6, 8.5, 31), Vector3.new(26, 9.5, 0)),
+			Corner = Vector3.new(5, 8.5, 33),
 		},
 		GetPreset = function()
 			return GraphicsClientService:GetPreset()

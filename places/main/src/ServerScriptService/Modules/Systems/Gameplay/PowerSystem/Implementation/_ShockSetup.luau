@@ -13,10 +13,12 @@ const PowerServerService = require("../SystemPackage/PowerServerService")
 const PowerTypes = require("../SystemPackage/PowerTypes")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
 const isInWater = require("@game/ServerScriptService/Modules/Utilities/isInWater")
+const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
 const DAMAGE = 10
 const STUN_TIME = 2
--- Everyone standing in the same water this close is hit too, the caster included.
+-- Everyone standing in the same water this close is hit too, the caster included
+-- and their teammates not.
 const WATER_REACH = 20
 const WATER_DAMAGE = 20
 const CASTER_WATER_DAMAGE = 10
@@ -33,19 +35,20 @@ local function shockWater(player: Player, point: Vector3, already: Humanoid?): {
 		end
 	end
 	for _, model in models do
+		const isCaster = model == player.Character
 		const humanoid = model:FindFirstChildOfClass("Humanoid")
 		const root = humanoid and humanoid.RootPart
 		if
 			not humanoid
 			or not root
 			or humanoid == already
+			or (not isCaster and isTeammate(player.Team, model))
 			or humanoid.Health <= 0
 			or (root.Position - point).Magnitude > WATER_REACH
 			or not isInWater(root)
 		then
 			continue
 		end
-		const isCaster = model == player.Character
 		humanoid:TakeDamage(if isCaster then CASTER_WATER_DAMAGE else WATER_DAMAGE)
 		EnemyServerService:Stun(model :: Model, STUN_TIME)
 		table.insert(reached, root.Position)

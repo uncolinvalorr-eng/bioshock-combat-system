@@ -51,7 +51,7 @@ const LUNGE_WIDEN = 6
 const LUNGE_ROLL = math.rad(2)
 const LUNGE_DROP = 0.2
 
-type Sounds = { Shot: Sound, Blast: Sound, Click: Sound }
+type Sounds = { Blast: Sound, Click: Sound, Strike: Sound }
 type Config = { Guns: { GunTypes.GunStats }, First: number, Sounds: Sounds }
 type Count = { Ammo: number, Reserve: number }
 
@@ -77,8 +77,10 @@ local getBob: ((deltaTime: number) -> Vector3)? = nil
 local getLunge: (() -> (number, number))? = nil
 local getHandPose: (() -> (number, GunTypes.ArmPose?))? = nil
 local leftHand: BasePart? = nil
-local shotSound: Sound
+const shotSounds: { [GunTypes.GunStats]: Sound } = {}
+local spraySound: Sound? = nil
 local clickSound: Sound
+local strikeSound: Sound
 local effects: Folder
 
 local isFiring = false
@@ -100,10 +102,22 @@ function Module:Configure(newConfig: Config)
 	const first = newConfig.Guns[current]
 	weaponName(first.Name)
 	usesAmmo(first.Attack ~= "Swing")
-	shotSound = newConfig.Sounds.Shot
 	clickSound = newConfig.Sounds.Click
-	shotSound.Parent = SoundService
+	strikeSound = newConfig.Sounds.Strike
+	-- Kept in the place so each one is loaded before it is first played.
 	clickSound.Parent = SoundService
+	strikeSound.Parent = SoundService
+	newConfig.Sounds.Blast.Parent = SoundService
+	for _, gun in newConfig.Guns do
+		const sound = Instance.new("Sound")
+		sound.Name = gun.Name
+		sound.SoundId = gun.SoundId
+		sound.Volume = gun.Volume
+		sound.Looped = gun.Attack == "Spray"
+		sound.SoundGroup = clickSound.SoundGroup
+		sound.Parent = SoundService
+		shotSounds[gun] = sound
+	end
 end
 
 --[[
@@ -191,6 +205,13 @@ end
 
 function Module:GetLastShotTime(): number
 	return lastShotAt
+end
+
+local function stopSpraySound()
+	if spraySound then
+		spraySound:Stop()
+		spraySound = nil
+	end
 end
 
 local function showHole(result: RaycastResult)
@@ -355,7 +376,7 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 		const person = getPerson(result)
 		const hits = if result and person then { result.Instance } else {}
 		if result then
-			clickSound:Play()
+			strikeSound:Play()
 			stopUntil = os.clock() + (if person then BODY_STOP else WALL_STOP)
 			const strength = if GuiService.ReducedMotionEnabled then 0 else 1
 			const side = if swingNumber == 2 then -0.7 else 0.7
@@ -382,15 +403,17 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 		if not gun.IsAutomatic then
 			isFiring = false
 		end
-		shotSound.Volume = gun.Volume
-		shotSound.PlaybackSpeed = gun.Pitch
+		if gun.Attack ~= "Spray" then
+			const sound = shotSounds[gun]
+			sound.PlaybackSpeed = 0.97 + math.random() * 0.06
+			sound:Play()
+		end
 		if gun.Attack == "Swing" then
 			task.delay(SWING_HIT, swing, gun)
 			return
 		end
 		-- The screen counts down at once. The server's number replaces it.
 		ammo(ammo() - 1)
-		shotSound:Play()
 
 		const camera = workspace.CurrentCamera
 		const origin = camera.CFrame.Position
@@ -484,9 +507,17 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 			if isFiring and canFire and now >= readyAt then
 				fire(now)
 			end
+			const isSpraying = gun.Attack == "Spray" and isFiring and canFire and ammo() > 0
 			const spray = weapon.Spray
 			if spray then
-				spray.Enabled = isFiring and canFire and ammo() > 0
+				spray.Enabled = isSpraying
+			end
+			if isSpraying and not spraySound then
+				const sound = shotSounds[gun]
+				sound:Play()
+				spraySound = sound
+			elseif not isSpraying then
+				stopSpraySound()
 			end
 
 			const look = camera.CFrame
@@ -629,6 +660,7 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 	}
 	humanoid.Died:Once(function()
 		RunService:UnbindFromRenderStep("ViewModel")
+		stopSpraySound()
 		for _, connection in connections do
 			connection:Disconnect()
 		end

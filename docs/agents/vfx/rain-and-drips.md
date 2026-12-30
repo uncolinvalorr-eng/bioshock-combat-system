@@ -110,11 +110,15 @@ end
 - Run it on the client. Start `from` 0.1 studs under the pipe.
 - **Tested:** 4 drips made 6 or 7 drops each in about 15 seconds, over the pool and over dry floor. Drop and splash both show clearly from about
   7 studs. The splash's timing was not checked frame by frame.
-- **Sound:** `rbxasset://sounds/impact_water.mp3`, built in. `Volume` 0.12, `PlaybackSpeed` a random 2.2 to 3, `RollOffMaxDistance` 40. It plays, but
-  nobody has judged how it sounds.
+- **Sound:** never replay a one-shot for a steady leak. We replayed `impact_water.mp3` every 0.4 seconds at 18 leaks, and the person
+  found it unbearable (playtest, 2026-12-29). Give a leak one looped recording that plays only while the camera is near, at a
+  `PlaybackSpeed` of 0.9 to 1.1 picked once per leak. Give a drip a short recording, played once per drop. The CC0 recordings are
+  in `art/sounds/`, at `Volume` 0.12 (ours, untested). Check: stand still by a leak for a minute, and no repeat stands out.
 - The foundation's `Presentation/DripSystem` drips from every part tagged `Drip`.
 - Use 1 to 3 drips in a room, each where a stain or puddle explains it (`maps/set-dressing.md`). Vary the gap, so they don't tick like a clock.
 - A steady leak is the same drop with `Enabled` on and `Rate` 12 (ours). A burst pipe needs a `Beam` or a flipbook.
+- **A spray through cracked glass or a pipe** is the tag `LeakJet`: `Speed` 13, `Rate` 70, `SpreadAngle` 3, 3, `Squash` 1.5, and the same gravity. From 7 to 12.5
+  studs up it lands 3 to 5 studs out after 0.24 to 0.33 seconds (calculated against the map). Not seen in Studio yet.
 - Don't tag these emitters `FullGraphicsOnly`: that would switch them on for good (`vfx.md`).
 
 ## Check it worked

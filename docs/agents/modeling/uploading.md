@@ -11,7 +11,8 @@ or saving an uploaded one into the repo. The method and numbers are ours, used f
 - Studio signed in to the account that owns the game.
 - **Studio Settings > Allow Local Plugins To Create Assets** turned on by the person. Don't change it for them. They can turn
   it off again afterwards.
-- The Studio MCP's own `upload_asset` needs an API key, so it isn't used here.
+- The Studio MCP's own `upload_asset` takes sounds, pictures, and models, but not a bare mesh. The steps for it are in
+  `art/sounds/README.md`.
 
 ## Steps
 

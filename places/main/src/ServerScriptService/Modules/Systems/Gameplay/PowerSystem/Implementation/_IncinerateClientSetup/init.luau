@@ -18,6 +18,9 @@ const newHandFire = require("@self/_HandFire")
 const playBodyCast = require("./_BodyCast")
 const playBurst = require("@self/_Burst")
 
+const CAST_SOUND = "rbxassetid://127858513423552"
+const BURST_SOUND = "rbxassetid://109307065103854"
+
 const WINDUP = PowerCatalog.Incinerate.Windup
 -- The flame sinks as the hand draws in, then flares as it snaps.
 const DIM_TIME = 0.18
@@ -46,13 +49,12 @@ end
 local function show(caster: Player, shown: PowerTypes.Shown)
 	const from = CastEffects.getHandPosition(caster)
 	if from then
-		CastEffects.playSound(from, 0.2, 2)
+		CastEffects.playSound(CAST_SOUND, from, 0.25)
 	end
 	if caster.Character then
 		playBodyCast(caster.Character)
 	end
-	-- Low and slow, so it whooshes instead of cracking.
-	CastEffects.playSound(shown.To, 0.4, 0.9)
+	CastEffects.playSound(BURST_SOUND, shown.To, 0.5)
 	playBurst(
 		shown.To,
 		GraphicsClientService:GetPreset() == "Full",
@@ -61,6 +63,8 @@ local function show(caster: Player, shown: PowerTypes.Shown)
 end
 
 function Module:Init()
+	CastEffects.loadSound(CAST_SOUND)
+	CastEffects.loadSound(BURST_SOUND)
 	PowerClientService:RegisterPower("Incinerate", PowerCatalog.Incinerate, show, IncinerateHand)
 end
 

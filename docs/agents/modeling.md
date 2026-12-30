@@ -13,6 +13,7 @@ Read only the ones the task needs.
 |---|---|
 | `modeling/art-deco.md` | Making Art Deco pillars, trim, sunbursts, signs, or lamps |
 | `modeling/modular-kit.md` | Making walls, floors, corners, doorways, and windows that snap together |
+| `modeling/molding.md` | Running trim along a wall's floor or ceiling, or making arched built-in shelves |
 | `modeling/palette.md` | Coloring simple props with one shared image of swatches |
 | `modeling/scripted.md` | Running Blender from a script, or exporting a mesh. Has the export code |
 | `modeling/trees.md` | Making a tree, bush, cloud, coral, or rounded rock |

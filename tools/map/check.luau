@@ -1,12 +1,14 @@
 --!strict
 
--- Fails when faces of the hall would flicker. Run it from the repo root: lune run tools/map/check
+-- Fails when faces of the map would flicker. Run it from the repo root: lune run tools/map/check
 -- Finds pairs of pieces, at any angle, with faces in the same plane, facing the
 -- same way, and overlapping where a player could see them.
 local process = require("@lune/process")
 local roblox = require("@lune/roblox")
 
-local Hall = require("./hall")
+local Arena = require("./arena")
+local City = require("./city")
+local Dressing = require("./dressing")
 
 local CFrame = roblox.CFrame
 local Vector3 = roblox.Vector3
@@ -26,18 +28,28 @@ type Face = {
 	Height: number,
 }
 
-local pieces: { Hall.Piece } = table.clone(Hall.Pieces)
+local pieces: { Arena.Piece } = table.clone(Arena.Pieces)
+for _, list in { Dressing.Pieces, City.Pieces } do
+	for _, piece in list do
+		-- Graffiti is only letters on an invisible part.
+		if piece.Transparency ~= 1 then
+			table.insert(pieces, piece)
+		end
+	end
+end
 -- The water's surface can flicker against a floor or step just like a part.
-table.insert(pieces, {
-	Name = "Water",
-	Size = Vector3.new(24, 4, 16),
-	CFrame = CFrame.new(0, -2, -40),
-	Material = "Water",
-	Color = { 0, 0, 0 },
-	Transparency = 0.7,
-})
+for _, water in Arena.Waters do
+	table.insert(pieces, {
+		Name = "Water",
+		Size = water.High - water.Low,
+		CFrame = CFrame.new((water.Low + water.High) / 2),
+		Material = "Water",
+		Color = { 0, 0, 0 },
+		Transparency = 0.7,
+	})
+end
 
-local function getFaces(piece: Hall.Piece): { Face }
+local function getFaces(piece: Arena.Piece): { Face }
 	local cframe, size = piece.CFrame, piece.Size
 	local x, y, z = cframe.RightVector, cframe.UpVector, -cframe.LookVector
 	local faces = {}
