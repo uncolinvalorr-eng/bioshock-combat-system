@@ -10,6 +10,7 @@ const GunNetwork = require("../GunNetwork")
 const GunTypes = require("../GunTypes")
 const MuzzleEffects = require("./_MuzzleEffects")
 const MuzzleFlash = require("./_MuzzleFlash")
+const getWeaponPose = require("./_WeaponPose")
 
 type Side = "Left" | "Right"
 type Config = {
@@ -19,6 +20,7 @@ type Config = {
 	ShowHole: (wall: RaycastResult) -> (),
 	MarkTime: number,
 }
+type Moving = { Part: BasePart, Weld: Weld, Rest: CFrame }
 type HeldGun = {
 	Index: number,
 	Stats: GunTypes.GunStats,
@@ -31,6 +33,10 @@ type HeldGun = {
 	Strike: Sound?,
 	LeftGrip: Vector3?,
 	RightGrip: Vector3,
+	Moving: { [string]: Moving },
+	-- In the space of the right hand, for the reload poses.
+	Points: getWeaponPose.Points,
+	IsReloading: boolean,
 }
 type Holder = {
 	Gun: HeldGun?,
@@ -100,6 +106,8 @@ local function newHeldGun(index: number): HeldGun
 	const model = stats.Model:Clone()
 	model.Name = "HeldGun"
 	const body = model:FindFirstChild("Body") :: BasePart
+	const origin = body:GetPivot()
+	const moving: { [string]: Moving } = {}
 	for _, part in model:GetChildren() do
 		if not part:IsA("BasePart") then
 			continue
@@ -114,12 +122,14 @@ local function newHeldGun(index: number): HeldGun
 			const weld = Instance.new("Weld")
 			weld.Part0 = body
 			weld.Part1 = part
-			weld.C0 = body.CFrame:ToObjectSpace(part.CFrame)
+			const rest = body.PivotOffset * origin:ToObjectSpace(part:GetPivot())
+			weld.C0 = rest
+			weld.C1 = part.PivotOffset
 			weld.Parent = part
+			moving[part.Name] = { Part = part, Weld = weld, Rest = rest }
 		end
 	end
 
-	const origin = body:GetPivot()
 	local function getGrip(name: string): Vector3?
 		const point = body:FindFirstChild(name)
 		return if point and point:IsA("Attachment")
@@ -155,6 +165,10 @@ local function newHeldGun(index: number): HeldGun
 		const forward = math.max(leftGrip.Z, rightGrip.Z - LONGEST_HOLD)
 		leftGrip = Vector3.new(leftGrip.X, leftGrip.Y, forward)
 	end
+	const pivots: { [string]: Vector3 } = {}
+	for name, item in moving do
+		pivots[name] = (body.PivotOffset:Inverse() * item.Rest).Position - rightGrip
+	end
 	const sound = newSound(stats.SoundId, stats.Volume, HEARD[stats.Attack], body)
 	sound.Looped = stats.Attack == "Spray"
 	const strike = config.StrikeSound
@@ -172,6 +186,13 @@ local function newHeldGun(index: number): HeldGun
 			else nil,
 		LeftGrip = leftGrip,
 		RightGrip = rightGrip,
+		Moving = moving,
+		Points = {
+			RightHand = Vector3.zero,
+			LeftHand = if leftGrip then leftGrip - rightGrip else nil,
+			Pivots = pivots,
+		},
+		IsReloading = false,
 	}
 end
 
@@ -277,7 +298,38 @@ local function getSwingTurn(elapsed: number): number
 	return SWING_TO * (1 - math.clamp((elapsed - SWING_DOWN) / SWING_BACK, 0, 1))
 end
 
-local function poseHolder(character: Model, holder: Holder, gun: HeldGun, deltaTime: number)
+-- Returns how far a player's reload is, from 0 to 1, or nil when there is none.
+local function getReload(player: Player, gun: HeldGun): number?
+	const endsAt = player:GetAttribute(GunNetwork.ReloadAttribute)
+	const length = gun.Stats.ReloadLength
+	if typeof(endsAt) ~= "number" or length <= 0 then
+		return nil
+	end
+	const alpha = 1 - (endsAt - workspace:GetServerTimeNow()) / length
+	return if alpha >= 0 and alpha < 1 then alpha else nil
+end
+
+-- Moves the magazine and the like, or puts it all back when the reload is over.
+local function poseParts(gun: HeldGun, pose: getWeaponPose.WeaponPose?)
+	if not pose and not gun.IsReloading then
+		return
+	end
+	gun.IsReloading = pose ~= nil
+	for name, item in gun.Moving do
+		const move = if pose then pose.Parts[name] else nil
+		item.Weld.C0 = item.Rest * (move or CFrame.identity)
+		const isHidden = pose ~= nil and pose.Hidden == name
+		item.Part.LocalTransparencyModifier = if isHidden then 1 else 0
+	end
+end
+
+local function poseHolder(
+	player: Player,
+	character: Model,
+	holder: Holder,
+	gun: HeldGun,
+	deltaTime: number
+)
 	const root = getPart(character, "HumanoidRootPart")
 	const chest = getPart(character, "UpperTorso")
 	const hand = getPart(character, "RightHand")
@@ -328,10 +380,25 @@ local function poseHolder(character: Model, holder: Holder, gun: HeldGun, deltaT
 		const hold = gun.RightGrip.Z - gun.LeftGrip.Z
 		at = Vector3.new(0, TWO_HANDED_DROP, -math.max(NEAREST, out - hold))
 	end
+	const reload = getReload(player, gun)
+	const pose = if reload
+		then getWeaponPose(gun.Stats.Handling, gun.Points, {
+			Reload = reload,
+			SinceShot = math.huge,
+			Shots = 0,
+			Swing = 0,
+			Gap = 0,
+			Ammo = 0,
+			IsFiring = false,
+			Time = now,
+		})
+		else nil
+	poseParts(gun, pose)
 	const held = CFrame.new(middle)
 		* root.CFrame.Rotation
 		* CFrame.Angles(turn, 0, 0)
 		* CFrame.new(at + Vector3.zAxis * push)
+		* (if pose then pose.Gun else CFrame.identity)
 
 	const grip = CFrame.new(0, -hand.Size.Y / 4, 0)
 		* GRIP_TURN
@@ -339,12 +406,13 @@ local function poseHolder(character: Model, holder: Holder, gun: HeldGun, deltaT
 	gun.Weld.C0 = grip
 	poseArm(character, "Right", chest, held, grip, 1)
 
-	const isLeftFree = now < holder.LeftFreeUntil or not gun.LeftGrip
+	const leftHand = if pose then pose.Hand else gun.Points.LeftHand
+	const isLeftFree = now < holder.LeftFreeUntil or not leftHand
 	holder.LeftWeight = if isLeftFree
 		then 0
 		else math.min(1, holder.LeftWeight + deltaTime / LEFT_RETURN)
-	if gun.LeftGrip and holder.LeftWeight > 0 then
-		const wanted = held * CFrame.new(gun.LeftGrip - gun.RightGrip)
+	if leftHand and holder.LeftWeight > 0 then
+		const wanted = held * CFrame.new(leftHand)
 		poseArm(character, "Left", chest, wanted, grip, holder.LeftWeight)
 	end
 end
@@ -375,7 +443,7 @@ local function step(deltaTime: number)
 			holder.SprayUntil = 0
 		end
 		assert(gun, "The gun was just made")
-		poseHolder(character, holder, gun, deltaTime)
+		poseHolder(player, character, holder, gun, deltaTime)
 
 		const spray = gun.Spray
 		if spray then

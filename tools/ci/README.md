@@ -15,7 +15,7 @@ publishes only after the specs pass, so it also waits for the CI experience.
 |---|---|
 | `install-pesde.sh` | Installs pesde in a CI job from its GitHub release |
 | `build.luau` | Checks `places.json` against the folders in `places/`, then builds each place into `build/<name>.rbxl` |
-| `run-tests.luau` | For each place: turns on `LoadStringEnabled` (Jest needs it on a game server) and disables server Scripts, saves that as an unpublished version of its CI place, and runs `run-specs-task.luau` in a task pinned to that version. Exits 1 when any place's specs fail |
+| `run-tests.luau` | For each place: turns on `LoadStringEnabled` (Jest needs it on a game server) and disables server Scripts, saves that as an unpublished version of its CI place, saves the normal build after it so the place still plays when opened in Studio, and runs `run-specs-task.luau` in a task pinned to that version. Exits 1 when any place's specs fail |
 | `publish.luau <staging\|production>` | Removes `ServerScriptService.Tests` from every place's build, then publishes each as the version players join |
 | `places.luau`, `open-cloud.luau`, `prepare-test-place.luau` | Modules the scripts share: reading `places.json`, Open Cloud requests, and the test-place changes |
 

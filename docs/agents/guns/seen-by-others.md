@@ -26,7 +26,11 @@ players on a phone screen (800 x 360) with Phone graphics. Nobody has tried it w
   shotgun, whose grip is further out than the 0.9 limit.
 - **Clients don't know where others look up or down.** The gun points along the last shot for 1.5 seconds, then goes level.
 - A power takes the left arm for 0.65 seconds through `GunClientService:ReleaseLeftArm`.
-- Other players' reloads are not shown yet.
+- A reload is the attribute `ReloadEndsAt` on the player: the server time it ends. The server clears it on a swap and a respawn.
+  Others play the same poses as the player's own view (`_WeaponPose`), with the right hand as the zero point. The left hand joins in
+  even on the one-handed revolver.
+- Check a reload from the other client: the moving part travels (drum 0.31 studs, pump 0.22, magazine 1.87, bottle 1.97, dart 1.57),
+  and is back within 0.001 of its place afterwards.
 
 ## Effects
 

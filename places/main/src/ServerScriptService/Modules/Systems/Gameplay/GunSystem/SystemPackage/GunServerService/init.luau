@@ -136,6 +136,7 @@ local function onEquip(player: Player, index: unknown)
 	loadout.Current = index
 	loadout.SwappedAt = now
 	player:SetAttribute(GunNetwork.EquippedAttribute, index)
+	player:SetAttribute(GunNetwork.ReloadAttribute, nil)
 	sendAmmo(player, old, false)
 	sendAmmo(player, index, false)
 end
@@ -150,6 +151,7 @@ local function giveFullGuns(player: Player)
 	end
 	loadouts[player] = { Current = config.First, SwappedAt = 0, States = states }
 	player:SetAttribute(GunNetwork.EquippedAttribute, config.First)
+	player:SetAttribute(GunNetwork.ReloadAttribute, nil)
 	for index in config.Guns do
 		sendAmmo(player, index, false)
 	end
@@ -170,8 +172,12 @@ function Module:Start()
 		const loadout = loadouts[player]
 		if loadout and config then
 			const index = loadout.Current
-			const isStarted =
-				Ammo.startReload(loadout.States[index], config.Guns[index], os.clock())
+			const state, now = loadout.States[index], os.clock()
+			const isStarted = Ammo.startReload(state, config.Guns[index], now)
+			if isStarted then
+				const endsAt = workspace:GetServerTimeNow() + state.ReadyAt - now
+				player:SetAttribute(GunNetwork.ReloadAttribute, endsAt)
+			end
 			sendAmmo(player, index, not isStarted)
 		end
 	end)

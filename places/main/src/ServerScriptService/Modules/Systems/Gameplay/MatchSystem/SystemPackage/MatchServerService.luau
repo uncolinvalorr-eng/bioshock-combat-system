@@ -71,20 +71,19 @@ local function resetScores()
 end
 
 local function onDied(victim: Player, humanoid: Humanoid)
-	if
-		not config
-		or MatchNetwork.State:GetAttribute("Phase") ~= "Playing"
-		or isRoundOver(config.Goal)
-	then
-		return
-	end
 	const killer, cause = Damage.getKiller(humanoid)
 	const team = killer and killer.Team
-	addStat(victim, "Deaths", 1)
-	if killer and team then
-		addStat(killer, "Kills", 1)
-		team:SetAttribute("Kills", ((team:GetAttribute("Kills") or 0) :: number) + 1)
+	const isCounted = config ~= nil
+		and MatchNetwork.State:GetAttribute("Phase") == "Playing"
+		and not isRoundOver(config.Goal)
+	if isCounted then
+		addStat(victim, "Deaths", 1)
+		if killer and team then
+			addStat(killer, "Kills", 1)
+			team:SetAttribute("Kills", ((team:GetAttribute("Kills") or 0) :: number) + 1)
+		end
 	end
+	-- Sent even when it doesn't count, because the victim's death screen needs it.
 	MatchNetwork.Kill:FireAllClients(victim, killer, cause)
 end
 
