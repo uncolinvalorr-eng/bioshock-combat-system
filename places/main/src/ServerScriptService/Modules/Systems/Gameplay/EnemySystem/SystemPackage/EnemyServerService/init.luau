@@ -3,6 +3,7 @@
 const CollectionService = game:GetService("CollectionService")
 const Players = game:GetService("Players")
 
+const Damage = require("@game/ServerScriptService/Modules/Utilities/Damage")
 const EnemyNetwork = require("./EnemyNetwork")
 const EnemyTypes = require("./EnemyTypes")
 const Melee = require("@self/_Melee")
@@ -146,7 +147,7 @@ local function attackAsync(
 		const hitPlayer = Players:GetPlayerFromCharacter(character)
 		const victim = character:FindFirstChildOfClass("Humanoid")
 		if hitPlayer and victim and not character:FindFirstChildOfClass("ForceField") then
-			victim:TakeDamage(stats.Damage)
+			Damage.deal(victim, stats.Damage, nil, "")
 			EnemyNetwork.PlayerHurt:FireClient(hitPlayer, root.Position)
 		end
 	end

@@ -4,6 +4,7 @@ const CollectionService = game:GetService("CollectionService")
 const Debris = game:GetService("Debris")
 const Players = game:GetService("Players")
 
+const Damage = require("@game/ServerScriptService/Modules/Utilities/Damage")
 const GunNetwork =
 	require("@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunNetwork")
 const PowerCatalog = require("./PowerCatalog")
@@ -13,6 +14,7 @@ const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck
 const isInWater = require("@game/ServerScriptService/Modules/Utilities/isInWater")
 const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
+const CAUSE = "INCINERATE"
 -- 5 a second for 4 seconds.
 const BURN_TIME = 4
 const TICK = 0.5
@@ -39,28 +41,31 @@ const EMBER_TIME = 2
 
 local Module = {}
 
-const burnEnds: { [BasePart]: number? } = {}
+-- The last player to add fire gets the kill.
+const burns: { [BasePart]: { EndsAt: number, Caster: Player }? } = {}
 
 local function burnAsync(humanoid: Humanoid, root: BasePart)
 	root:SetAttribute("Scale", BODY_SCALE)
 	root:SetAttribute("Front", BODY_FRONT)
 	root:AddTag(FIRE_TAG)
-	while os.clock() < (burnEnds[root] or 0) and root.Parent and not isInWater(root) do
-		humanoid:TakeDamage(TICK_DAMAGE)
+	local burn = burns[root]
+	while burn and os.clock() < burn.EndsAt and root.Parent and not isInWater(root) do
+		Damage.deal(humanoid, TICK_DAMAGE, burn.Caster, CAUSE)
 		task.wait(TICK)
+		burn = burns[root]
 	end
-	burnEnds[root] = nil
+	burns[root] = nil
 	root:RemoveTag(FIRE_TAG)
 end
 
 -- Sets someone on fire. More fire makes it last longer, never burn faster.
-local function ignite(humanoid: Humanoid, root: BasePart)
+local function ignite(caster: Player, humanoid: Humanoid, root: BasePart)
 	const isShielded = root.Parent and root.Parent:FindFirstChildOfClass("ForceField")
 	if isShielded or isInWater(root) then
 		return
 	end
-	const isBurning = burnEnds[root] ~= nil
-	burnEnds[root] = os.clock() + BURN_TIME
+	const isBurning = burns[root] ~= nil
+	burns[root] = { EndsAt = os.clock() + BURN_TIME, Caster = caster }
 	if not isBurning then
 		task.spawn(burnAsync, humanoid, root)
 	end
@@ -104,7 +109,7 @@ local function burnGroundAsync(caster: Player, point: Vector3)
 				const offset = root.Position - point
 				const across = Vector2.new(offset.X, offset.Z).Magnitude
 				if across < GROUND_RADIUS and math.abs(offset.Y) < GROUND_HEIGHT then
-					ignite(humanoid, root)
+					ignite(caster, humanoid, root)
 				end
 			end
 		end
@@ -125,7 +130,7 @@ local function cast(
 	const target = ShotCheck.checkHit(character, claim.Origin, aim, claim.HitPart, range, walls)
 	const targetRoot = target and target.RootPart
 	if target and targetRoot then
-		ignite(target, targetRoot)
+		ignite(player, target, targetRoot)
 		GunNetwork.HitConfirmed:FireClient(player, false)
 		return { To = targetRoot.Position, Spread = {} }
 	end

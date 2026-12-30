@@ -18,6 +18,7 @@ const Recoil = require("@self/_Recoil")
 const getWeaponPose = require("@self/_WeaponPose")
 const newGunModel = require("@self/_GunModel")
 const startGrenades = require("@self/_Grenades")
+const OtherGuns = require("@self/_OtherGuns")
 
 const SCALE = 0.2
 const SWAY_AMOUNT = 0.15
@@ -77,6 +78,7 @@ local getBob: ((deltaTime: number) -> Vector3)? = nil
 local getLunge: (() -> (number, number))? = nil
 local getHandPose: (() -> (number, GunTypes.ArmPose?))? = nil
 local leftHand: BasePart? = nil
+const blockers: { () -> boolean } = {}
 const shotSounds: { [GunTypes.GunStats]: Sound } = {}
 local spraySound: Sound? = nil
 local clickSound: Sound
@@ -144,6 +146,19 @@ function Module:SetLeftHandPose(newGetHandPose: () -> (number, GunTypes.ArmPose?
 	getHandPose = newGetHandPose
 end
 
+-- Attacking is refused while any registered function returns true.
+function Module:AddBlocker(isBlocked: () -> boolean)
+	table.insert(blockers, isBlocked)
+end
+
+--[[
+	Lets go of another player's left arm for some seconds, so something else can
+	move it.
+]]
+function Module:ReleaseLeftArm(character: Model, seconds: number)
+	OtherGuns.releaseLeftArm(character, seconds)
+end
+
 -- The arms and hands are built this much smaller than they look.
 Module.ArmScale = SCALE
 
@@ -205,6 +220,15 @@ end
 
 function Module:GetLastShotTime(): number
 	return lastShotAt
+end
+
+local function isBlocked(): boolean
+	for _, check in blockers do
+		if check() then
+			return true
+		end
+	end
+	return false
 end
 
 local function stopSpraySound()
@@ -511,7 +535,10 @@ local function start(character: Model, guns: { GunTypes.GunStats }, first: numbe
 				-- The swing waits while it is touching something.
 				shotAt += deltaTime
 			end
-			const canFire = not reloadStart and not nextIndex and humanoid.Health > 0
+			const canFire = not reloadStart
+				and not nextIndex
+				and humanoid.Health > 0
+				and not isBlocked()
 			if isFiring and canFire and now >= readyAt then
 				fire(now)
 			end
@@ -707,6 +734,13 @@ function Module:Start()
 	)
 	if config then
 		startGrenades(effects, config.Sounds.Blast)
+		OtherGuns.start({
+			Guns = config.Guns,
+			Effects = effects,
+			StrikeSound = strikeSound,
+			ShowHole = showHole,
+			MarkTime = MARK_TIME,
+		})
 		-- Otherwise a weapon is gray for a moment the first time it comes out.
 		const models: { Instance } = {}
 		for _, gun in config.Guns do

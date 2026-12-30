@@ -4,6 +4,7 @@
 const GrenadeArc = require("../GrenadeArc")
 const GunNetwork = require("../GunNetwork")
 const GunTypes = require("../GunTypes")
+const Damage = require("@game/ServerScriptService/Modules/Utilities/Damage")
 const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
 const MAX_ORIGIN_ERROR = 5
@@ -50,7 +51,8 @@ local function explode(grenade: Grenade, position: Vector3, walls: { Instance })
 		end
 		hurt[humanoid] = true
 		const near = 1 - math.clamp((root.Position - position).Magnitude / radius, 0, 1)
-		humanoid:TakeDamage(grenade.Stats.Damage * math.max(EDGE_SHARE, near))
+		const damage = grenade.Stats.Damage * math.max(EDGE_SHARE, near)
+		Damage.deal(humanoid, damage, grenade.Owner, grenade.Stats.Name)
 	end
 	if next(hurt) and grenade.Owner.Parent then
 		GunNetwork.HitConfirmed:FireClient(grenade.Owner, false)

@@ -402,3 +402,17 @@ end
 2. Connect once: `RunService.PreRender:Connect(updateHurtMark)`.
 3. **Check:** get hit from behind and turn all the way around within 0.7 seconds. The mark should move from the bottom to the top. Then take
    two hits 0.5 seconds apart. The mark should last 1.2 seconds in all.
+
+## Score, kill feed, and result (ours)
+
+In `MatchSystem`'s `MatchClientService`. Tested in the device simulator on 2026-12-30: an 800 x 360 phone with Phone graphics, and two players.
+
+| Piece | Where | Size |
+|---|---|---|
+| Score strip | Top middle, 8 down, beside Roblox's own buttons (`DeviceSafeInsets`) | 328 x 36. The player's own team is on the left with a cream outline |
+| Kill feed, PC | Top middle, 24 below the top bar | Up to 4 lines, 18 px, with the weapon |
+| Kill feed, phone | Right of RUN | 2 lines, 16 px, 230 wide, "killed" in place of the weapon |
+| Result | Middle, 680 wide at most | 6 rows a team. The strip and feed hide behind it |
+
+- Four lines with weapon names ran into the crosshair on a phone. Keep the feed left of the middle and above it.
+- Text on a team's color is dark (16, 20, 22), because cream is hard to read on the orange.

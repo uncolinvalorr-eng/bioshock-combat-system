@@ -71,6 +71,12 @@ Shock and Fire are tested by one player in Studio. Push is not.
 - **Drawing a burn:** the server adds the `SmallFire` tag to the root part, and each client draws it. The flames start
   inside the torso, so give the part a `Front` attribute of 1.5 (added to `ZOffset`), or the body hides them.
 - **Switching powers** is X, D-pad up, or the POWER touch button. It is refused during a cast.
+- **A shocked player is stunned for 0.8 seconds** (`PLAYER_STUN_TIME`), and not again until 2 seconds after it ends (`Utilities/Stun`). They
+  can look, swap, and reload, but not walk, jump, dash, attack, or cast. The server refuses attacks sent anyway. A blue tint fades on
+  their own screen, and sparks on their body show others the opening. Casters never stun themselves.
+- **The wrench does double damage to a stunned player**: 70, or 100 to the head (`StunnedBonus` in `GunCatalog`). A hit still counts up to
+  0.25 seconds late, by the attacker's ping. Measured with two simulated players, 2026-12-30: shock 100 to 90, wrench 90 to 20, and a
+  second swing after the stun 35.
 - A boss is stunned for a quarter of the time, and not again for 5 seconds.
 
 ## Code for the rules (server)

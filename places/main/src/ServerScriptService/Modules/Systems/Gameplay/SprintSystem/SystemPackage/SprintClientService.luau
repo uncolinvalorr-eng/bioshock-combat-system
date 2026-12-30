@@ -23,10 +23,16 @@ local Module = {
 }
 
 const blockers: { () -> boolean } = {}
+const holds: { () -> boolean } = {}
 
 -- Sprinting stops while any registered function returns true.
 function Module:AddBlocker(isBlocked: () -> boolean)
 	table.insert(blockers, isBlocked)
+end
+
+-- The player can't walk at all while any registered function returns true.
+function Module:AddHold(isHeld: () -> boolean)
+	table.insert(holds, isHeld)
 end
 
 --[[
@@ -48,8 +54,8 @@ function Module:TrySpend(amount: number): boolean
 	return true
 end
 
-local function isBlocked(): boolean
-	for _, check in blockers do
+local function isAnyTrue(checks: { () -> boolean }): boolean
+	for _, check in checks do
 		if check() then
 			return true
 		end
@@ -68,8 +74,16 @@ local function step(deltaTime: number)
 	if stamina() <= 0 then
 		isSprintOn(false)
 	end
-	const isSprinting = isSprintOn() and humanoid.MoveDirection.Magnitude > 0.1 and not isBlocked()
-	humanoid.WalkSpeed = if isSprinting then SPRINT_SPEED else WALK_SPEED
+	const isHeld = isAnyTrue(holds)
+	const isSprinting = isSprintOn()
+		and humanoid.MoveDirection.Magnitude > 0.1
+		and not isHeld
+		and not isAnyTrue(blockers)
+	if isHeld then
+		humanoid.WalkSpeed = 0
+	else
+		humanoid.WalkSpeed = if isSprinting then SPRINT_SPEED else WALK_SPEED
+	end
 	const change = if isSprinting then -DRAIN else REFILL
 	stamina(math.clamp(stamina() + change * deltaTime, 0, MAX_STAMINA))
 end

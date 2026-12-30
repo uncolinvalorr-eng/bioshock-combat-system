@@ -21,7 +21,8 @@ Every file here is CC0 (no credit required), found through the Openverse API and
 | `grenade-blast.ogg` | Grenade blast | 115401790781329 | "Deep Explosion", Kodack, https://freesound.org/people/Kodack/sounds/258195 |
 | `wrench-swing.ogg` | Wrench swing | 132705461175646 | "Slow Swosh 40", qubodup, https://freesound.org/people/qubodup/sounds/60027 |
 | `wrench-hit.ogg` | Wrench hit | 123680214028968 | "Metal Hit Clang", dslrguide, https://freesound.org/people/dslrguide/sounds/321481 |
-| `shock.ogg` | Shock | 76849183206691 | "Electrical Shock (Zap).wav", BigKahuna360, https://freesound.org/people/BigKahuna360/sounds/160421 |
+| `shock-lightning.ogg` | Shock, a thunder crack | 75129592909159 | "thunder sharp dry crack.wav", cognito perceptu, https://freesound.org/people/cognito%20perceptu/sounds/536900 |
+| `shock.ogg` | Not used now. The person found it too much like a defibrillator | 76849183206691 | "Electrical Shock (Zap).wav", BigKahuna360, https://freesound.org/people/BigKahuna360/sounds/160421 |
 | `fire-cast.ogg` | Fire cast | 127858513423552 | "Fire Burst Flash", Za-Games, https://freesound.org/people/Za-Games/sounds/539972 |
 | `fire-burst.ogg` | Fire burst | 109307065103854 | "JM_FX_Fireball 02.wav", Julien Matthey, https://freesound.org/people/Julien%20Matthey/sounds/346917 |
 | `hurt.ogg` | Hurt | 104178530274531 | "body_hit.wav", insanity54, https://freesound.org/people/insanity54/sounds/276600 |

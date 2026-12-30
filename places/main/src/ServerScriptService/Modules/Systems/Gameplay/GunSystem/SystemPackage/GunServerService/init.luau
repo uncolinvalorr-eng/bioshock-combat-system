@@ -7,10 +7,15 @@ const GunNetwork = require("./GunNetwork")
 const GunTypes = require("./GunTypes")
 const Ammo = require("@self/_Ammo")
 const Grenades = require("@self/_Grenades")
+const Damage = require("@game/ServerScriptService/Modules/Utilities/Damage")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
+const Stun = require("@game/ServerScriptService/Modules/Utilities/Stun")
 
 -- Swapping can't be used to skip a slow weapon's wait. The screen takes longer.
 const SWAP_WAIT = 0.25
+-- The attacker saw the stun late and their hit arrives late. This is the most
+-- that is made up for.
+const MAX_STUN_GRACE = 0.25
 
 type Config = {
 	Guns: { GunTypes.GunStats },
@@ -46,6 +51,14 @@ local function tryUse(state: Ammo.GunState, gun: GunTypes.GunStats, now: number)
 	return Ammo.tryFire(state, gun, now)
 end
 
+local function showToOthers(shooter: Player, index: number, aim: Vector3, hasHit: boolean)
+	for _, player in Players:GetPlayers() do
+		if player ~= shooter then
+			GunNetwork.Shown:FireClient(player, shooter, index, aim, hasHit)
+		end
+	end
+end
+
 local function onShoot(player: Player, origin: unknown, direction: unknown, hits: unknown)
 	const loadout = loadouts[player]
 	const character = player.Character
@@ -64,7 +77,11 @@ local function onShoot(player: Player, origin: unknown, direction: unknown, hits
 	const index = loadout.Current
 	const gun = config.Guns[index]
 	const now = os.clock()
-	if now < loadout.SwappedAt + SWAP_WAIT or not tryUse(loadout.States[index], gun, now) then
+	if
+		Stun.isStunned(character)
+		or now < loadout.SwappedAt + SWAP_WAIT
+		or not tryUse(loadout.States[index], gun, now)
+	then
 		-- The player's screen already counted this shot down.
 		sendAmmo(player, index, false)
 		return
@@ -77,25 +94,31 @@ local function onShoot(player: Player, origin: unknown, direction: unknown, hits
 	sendAmmo(player, index, false)
 
 	if gun.Attack == "Grenade" then
+		showToOthers(player, index, aim, false)
 		Grenades.launch(player, character, origin, aim, gun, config.Walls)
 		return
 	end
 	if typeof(hits) ~= "table" then
 		return
 	end
-	local hasHit, hasHitHead = false, false
+	const grace = math.min(player:GetNetworkPing(), MAX_STUN_GRACE)
+	local hasHit, hasHitHard = false, false
 	for pellet = 1, gun.Pellets do
 		const hitPart = (hits :: { unknown })[pellet]
 		const target = ShotCheck.checkHit(character, origin, aim, hitPart, gun.Range, config.Walls)
 		if target then
 			const isHead = (hitPart :: BasePart).Name == "Head"
-			target:TakeDamage(if isHead then gun.HeadDamage else gun.Damage)
+			const isStunned = Stun.isStunned(target.Parent :: Instance, grace)
+			const bonus = if isStunned then gun.StunnedBonus else 1
+			const damage = (if isHead then gun.HeadDamage else gun.Damage) * bonus
+			Damage.deal(target, damage, player, gun.Name)
 			hasHit = true
-			hasHitHead = hasHitHead or isHead
+			hasHitHard = hasHitHard or isHead or bonus > 1
 		end
 	end
+	showToOthers(player, index, aim, hasHit)
 	if hasHit then
-		GunNetwork.HitConfirmed:FireClient(player, hasHitHead)
+		GunNetwork.HitConfirmed:FireClient(player, hasHitHard)
 	end
 end
 
@@ -112,6 +135,7 @@ local function onEquip(player: Player, index: unknown)
 	Ammo.cancelReload(loadout.States[old], config.Guns[old], now)
 	loadout.Current = index
 	loadout.SwappedAt = now
+	player:SetAttribute(GunNetwork.EquippedAttribute, index)
 	sendAmmo(player, old, false)
 	sendAmmo(player, index, false)
 end
@@ -125,6 +149,7 @@ local function giveFullGuns(player: Player)
 		states[index] = { Ammo = gun.Magazine, Reserve = gun.Reserve, ReadyAt = 0 }
 	end
 	loadouts[player] = { Current = config.First, SwappedAt = 0, States = states }
+	player:SetAttribute(GunNetwork.EquippedAttribute, config.First)
 	for index in config.Guns do
 		sendAmmo(player, index, false)
 	end

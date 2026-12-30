@@ -20,7 +20,7 @@ const newHandSparks = require("@self/_HandSparks")
 const playBodyCast = require("./_BodyCast")
 const playBoltAsync = require("@self/_Bolt")
 
-const CAST_SOUND = "rbxassetid://76849183206691"
+const CAST_SOUND = "rbxassetid://75129592909159"
 
 local Module = {}
 

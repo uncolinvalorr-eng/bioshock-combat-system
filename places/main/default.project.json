@@ -12,6 +12,9 @@
         "Play": {
           "$className": "RemoteEvent"
         },
+        "MatchKill": {
+          "$className": "RemoteEvent"
+        },
         "GunShoot": {
           "$className": "RemoteEvent"
         },
@@ -23,6 +26,9 @@
         },
         "GunGrenade": {
           "$className": "RemoteEvent"
+        },
+        "GunShown": {
+          "$className": "UnreliableRemoteEvent"
         },
         "GunAmmo": {
           "$className": "RemoteEvent"
@@ -39,6 +45,9 @@
         "PowerShown": {
           "$className": "RemoteEvent"
         }
+      },
+      "Match": {
+        "$className": "Configuration"
       }
     },
     "ServerScriptService": {
