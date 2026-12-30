@@ -28,6 +28,7 @@ Sizes and centers are in pixels, measured from the corner inward, in a `ScreenGu
 - **On a short side over 500 px**, Roblox draws a bigger jump button. We scale the bottom right group by 1.4 and move it 26 px left and 73 px up (the jump button is centered 110 left and 150 up, measured).
   Scaling by 120 / 70, like the jump button, covered half of a 960 x 600 tablet and put POWER beside the crosshair. Under 1.34, Aim touches the jump button.
 - Show the group only while the character is alive and `UserInputService.PreferredInput` is `Touch`.
+- Aim and Reload hide while the wrench is out. `touch-feedback.md` has that, the growing press, and the shade on Dash.
 - Light a toggle while it's on: ours goes from 0.45 to 0.15 transparency and changes color.
 
 ## Rules

@@ -5,6 +5,8 @@ const Players = game:GetService("Players")
 const SoundService = game:GetService("SoundService")
 const UserInputService = game:GetService("UserInputService")
 
+const Vide = require("@game/ReplicatedStorage/Packages/Vide")
+
 const SPEED = 50
 const DURATION = 0.2
 const COOLDOWN = 1.1
@@ -15,7 +17,13 @@ const FLAT = Vector3.new(1, 0, 1)
 const VIEW_IN = 0.05
 const VIEW_OUT = 0.2
 
-local Module = {}
+const lastDashAt = Vide.source(-math.huge)
+
+local Module = {
+	Cooldown = COOLDOWN,
+	-- A source for the dash button. It changes only when a dash really starts.
+	LastDashAt = lastDashAt,
+}
 
 local sound: Sound? = nil
 local trySpend: (() -> boolean)? = nil
@@ -68,6 +76,7 @@ function Module:Dash()
 		return
 	end
 	startedAt = now
+	lastDashAt(now)
 
 	const wanted = humanoid.MoveDirection
 	const flat = (if wanted.Magnitude > 0.1 then wanted else -root.CFrame.LookVector) * FLAT

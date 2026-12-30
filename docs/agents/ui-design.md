@@ -14,6 +14,9 @@ Read only the ones the task needs.
 | `ui-design/main-menu.md` | Building or changing the menu or its settings pages |
 | `ui-design/hud.md` | Building or changing health, ammo, or the hurt mark |
 | `ui-design/touch-buttons.md` | Adding or moving a button for phones, such as Fire or Reload |
+| `ui-design/touch-feedback.md` | Making a phone button react to a press, show a cooldown, or appear only when it can be used |
+| `ui-design/input-actions.md` | Adding a control for keyboard, gamepad, and touch, or showing a button only when it can be used |
+| `ui-design/scale-and-offset.md` | Choosing between scale and offset, or fixing UI that is too big or too small on some screen |
 
 ## Style
 
