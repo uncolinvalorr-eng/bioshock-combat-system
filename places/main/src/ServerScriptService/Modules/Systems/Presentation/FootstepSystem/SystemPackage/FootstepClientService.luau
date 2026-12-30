@@ -18,6 +18,8 @@ type StepSounds = { [string]: { string } }
 
 -- Four sound ids per surface. An empty list uses Stone.
 local stepSounds: StepSounds = { Stone = {} }
+-- Replaces the recordings of Roblox's own character sounds, by their names.
+local characterSounds: { [string]: string? } = {}
 
 local Module = {}
 
@@ -159,8 +161,21 @@ local function updateWalker(walker: Walker, deltaTime: number)
 	end
 end
 
+local function replaceDefaultSound(child: Instance)
+	const soundId = characterSounds[child.Name]
+	if not soundId then
+		return
+	end
+	if child:IsA("Sound") then
+		child.SoundId = soundId
+	elseif child:IsA("AudioPlayer") then
+		child.Asset = soundId
+	end
+end
+
 -- Roblox's script switches this sound on and off but never resets its volume.
-local function muteDefaultRunning(child: Instance)
+local function changeDefaultSound(child: Instance)
+	replaceDefaultSound(child)
 	if child.Name ~= "Running" then
 		return
 	end
@@ -196,9 +211,9 @@ local function trackSteps(character: Model, humanoid: Humanoid, volume: number):
 		walker.Root = child
 		walker.LastPosition = child.Position
 		table.clear(walker.Sounds)
-		table.insert(walker.Connections, child.ChildAdded:Connect(muteDefaultRunning))
+		table.insert(walker.Connections, child.ChildAdded:Connect(changeDefaultSound))
 		for _, sound in child:GetChildren() do
-			muteDefaultRunning(sound)
+			changeDefaultSound(sound)
 		end
 	end
 
@@ -310,6 +325,10 @@ local function getBob(walker: Walker, deltaTime: number): Vector3
 	-- Lowest exactly when a foot lands, leaning left on one step and right on the next.
 	const swing = walker.Phase * math.pi
 	return Vector3.new(math.cos(swing) * 0.03, -math.cos(swing * 2) * 0.05, 0) * bobAmount
+end
+
+function Module:SetCharacterSounds(newCharacterSounds: { [string]: string? })
+	characterSounds = newCharacterSounds
 end
 
 function Module:SetStepSounds(newStepSounds: StepSounds)

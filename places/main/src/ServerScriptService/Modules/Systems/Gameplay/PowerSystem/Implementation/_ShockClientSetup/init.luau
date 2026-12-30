@@ -20,6 +20,8 @@ const newHandSparks = require("@self/_HandSparks")
 const playBodyCast = require("./_BodyCast")
 const playBoltAsync = require("@self/_Bolt")
 
+const CAST_SOUND = "rbxassetid://76849183206691"
+
 local Module = {}
 
 local function show(caster: Player, shown: PowerTypes.Shown)
@@ -31,8 +33,7 @@ local function show(caster: Player, shown: PowerTypes.Shown)
 		Strands = if GraphicsClientService:GetPreset() == "Full" then 2 else 1,
 		IsLively = not GuiService.ReducedMotionEnabled,
 	}
-	-- Fast enough to sound like a crack.
-	CastEffects.playSound(from, 0.35, 2.6)
+	CastEffects.playSound(CAST_SOUND, from, 0.35)
 	if caster.Character then
 		playBodyCast(caster.Character)
 	end
@@ -48,6 +49,7 @@ local function show(caster: Player, shown: PowerTypes.Shown)
 end
 
 function Module:Init()
+	CastEffects.loadSound(CAST_SOUND)
 	PowerClientService:RegisterPower("Shock", PowerCatalog.Shock, show, ShockHand)
 end
 

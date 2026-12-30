@@ -62,6 +62,23 @@
         "RespawnTime": 3
       }
     },
+    "Teams": {
+      "$className": "Teams",
+      "Brass": {
+        "$className": "Team",
+        "$properties": {
+          "TeamColor": { "BrickColor": 106 },
+          "AutoAssignable": false
+        }
+      },
+      "Tide": {
+        "$className": "Team",
+        "$properties": {
+          "TeamColor": { "BrickColor": 107 },
+          "AutoAssignable": false
+        }
+      }
+    },
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
@@ -76,6 +93,13 @@
         "ShadowSoftness": 0.2,
         "ClockTime": 0,
         "GlobalShadows": true
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "CelestialBodiesShown": false,
+          "StarCount": 0
+        }
       },
       "Atmosphere": {
         "$className": "Atmosphere",

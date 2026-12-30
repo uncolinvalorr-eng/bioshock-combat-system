@@ -13,8 +13,11 @@ Where the values come from, used as labels below:
 | calculated | Worked out from the values beside it |
 | ours, untested | Our starting guess. Nobody has heard it in the game yet |
 
-**Never pick the audio yourself.** The person chooses every recording. Until then the lists in the code stay empty and nothing
-plays. Skip uploads named after another game: the video's search showed several, and their uploader may not own them.
+**Never use Roblox's built-in sounds.** The person asked on 2026-12-30 for every sound to come from Openverse and be uploaded to
+their account. They judge the result in the game, so say which sounds changed. Skip uploads named after another game: the video's search showed several, and their uploader may not own them.
+
+**Look for recordings on Openverse, CC0 only (the person's choice).** `art/sounds/README.md` has the search address and the source of
+every file we kept. Ask before uploading a new batch, naming the files.
 
 ## Parts in their own files
 

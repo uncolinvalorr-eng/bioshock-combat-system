@@ -2,10 +2,9 @@
 
 const AmbienceClientService = require("../SystemPackage/AmbienceClientService")
 
--- Roblox's own sounds stand in until the real recordings are chosen. Slowed down,
--- they pass for wind and water.
-const DISTANT_BOOM = "rbxasset://sounds/impact_explosion_03.mp3"
-const BED_SPEED = 0.36
+-- The recordings and their sources are in art/sounds.
+const UNDERWATER_BED = "rbxassetid://104061535118660"
+const DISTANT_BOOM = "rbxassetid://104636137778329"
 
 local Module = {}
 
@@ -15,16 +14,16 @@ function Module:Init()
 		DefaultAmbience = "Halls",
 		Ambiences = {
 			Halls = {
-				BedId = "rbxasset://sounds/action_falling.ogg",
-				BedSpeed = BED_SPEED,
-				Volume = 0.25,
+				BedId = UNDERWATER_BED,
+				BedSpeed = 1,
+				Volume = 0.2,
 				Reverb = Enum.ReverbType.StoneCorridor,
 				OneShotIds = { DISTANT_BOOM },
 			},
 			Flooded = {
-				BedId = "rbxasset://sounds/action_swim.mp3",
-				BedSpeed = BED_SPEED,
-				Volume = 0.3,
+				BedId = UNDERWATER_BED,
+				BedSpeed = 0.85,
+				Volume = 0.25,
 				Reverb = Enum.ReverbType.SewerPipe,
 				OneShotIds = { DISTANT_BOOM },
 			},

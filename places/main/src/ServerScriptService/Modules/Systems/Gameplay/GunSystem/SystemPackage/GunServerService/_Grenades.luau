@@ -4,6 +4,7 @@
 const GrenadeArc = require("../GrenadeArc")
 const GunNetwork = require("../GunNetwork")
 const GunTypes = require("../GunTypes")
+const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
 const MAX_ORIGIN_ERROR = 5
 -- What's left of the damage at the edge of the blast.
@@ -12,6 +13,7 @@ const EDGE_SHARE = 0.25
 type Grenade = {
 	Id: number,
 	Owner: Player,
+	Team: Team?,
 	Stats: GunTypes.GunStats,
 	From: Vector3,
 	Velocity: Vector3,
@@ -41,6 +43,7 @@ local function explode(grenade: Grenade, position: Vector3, walls: { Instance })
 			or hurt[humanoid]
 			or humanoid.Health <= 0
 			or model == grenade.Owner.Character
+			or isTeammate(grenade.Team, model :: Model)
 			or workspace:Raycast(position, root.Position - position, wallCheck)
 		then
 			continue
@@ -85,6 +88,7 @@ function Module.launch(
 	table.insert(grenades, {
 		Id = lastId,
 		Owner = owner,
+		Team = owner.Team,
 		Stats = stats,
 		From = origin,
 		Velocity = velocity,

@@ -22,9 +22,8 @@ function Module:Init()
 
 	const sound = Instance.new("Sound")
 	sound.Name = "Dash"
-	sound.SoundId = "rbxasset://sounds/action_jump.mp3"
+	sound.SoundId = "rbxassetid://89511796056394"
 	sound.Volume = 0.25
-	sound.PlaybackSpeed = 0.7
 	DashClientService:SetSound(sound)
 end
 

@@ -110,7 +110,8 @@ def window(width=16, height=16, thick=2, sill=3, opening=(12, 7), radius=1):
         rounded(a, a + w, sill, sill + h, radius), upright=True)
 ```
 
-`inner_corner(); outer_corner(); doorway(); window()` makes one of each. A corner's two arms run along +X and +Y. Turn it 90, 180, or 270
+`inner_corner(); outer_corner(); doorway(); window()` makes one of each. For a fully round top, keep `radius` just under
+half the opening, such as 2.99 for 6 wide. Exactly half leaves broken edges. A corner's two arms run along +X and +Y. Turn it 90, 180, or 270
 degrees for the other corners.
 
 ## Placing corners

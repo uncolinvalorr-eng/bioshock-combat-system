@@ -15,6 +15,7 @@ Read only the ones the task needs.
 
 | File | Read it when |
 |---|---|
+| `materials/pairing.md` | Choosing the wall, trim, and floor materials for a room |
 | `materials/rust-and-paint.md` | Making worn, painted, or rusty metal |
 | `materials/baking.md` | Turning a Blender material into Roblox texture maps |
 | `materials/trim-sheets.md` | Texturing many walls, ledges, or frames from one shared sheet of strips |

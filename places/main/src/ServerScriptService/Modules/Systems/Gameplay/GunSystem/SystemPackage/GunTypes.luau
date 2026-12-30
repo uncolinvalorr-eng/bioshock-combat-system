@@ -26,8 +26,9 @@ export type GunStats = {
 	Spread: number,
 	-- How far an explosion reaches.
 	BlastRadius: number,
+	-- Played once for each shot or swing. A Spray loops it while it fires.
+	SoundId: string,
 	Volume: number,
-	Pitch: number,
 	Magazine: number,
 	Reserve: number,
 	-- Seconds between shots.

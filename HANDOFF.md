@@ -11,60 +11,56 @@ The game is a first-person shooter with powers, in the spirit of BioShock: an un
 Players and enemies are classic-look Roblox avatars on the **R15** rig, in a realistic world. Don't copy the BioShock
 games' art, sounds, icons, names, or text.
 
-## Ask the person first
+## Decided on 2026-12-29
 
-The map's shape depends on these. Ask them together, with a recommendation for each:
+Team deathmatch, players only. This job is the map, teams, team spawns, and friendly fire off. Score and rounds are a later job. The old
+hall is gone from the game and stays in Git history.
 
-1. **Can players hurt each other, and is friendly fire off?** 6v6 implies yes and yes. It was asked before and never
-   answered.
-2. **Which mode?** Team deathmatch needs flow and spawns. Holding points or carrying something needs set places.
-3. **Do the computer-controlled enemies stay** in 6v6?
-4. **Does the current hall stay** as a test room, become part of the new map, or go?
-5. **Any reference pictures** or a level they like the layout of?
+**The person walked the map and likes the routes and feel. Don't move walls, doors, or cover.** They then gave the setting: a ruined
+undersea city, some areas glass tunnels showing the wider city, leaks throughout. A power struggle between the founder and a smuggler led
+to a New Year's Eve uprising in 1958. Fighters broke out of a sunken department store and bombed a masquerade ball at a restaurant.
+Reference pictures may still come.
 
-## What the game does not have yet
+## Where it stands
+
+- **First decoration pass is built, and has not been seen in Studio.** It was only rendered in Blender. Tunnels: the two rooms beside the atrium.
+  Foyers: the bombed party. Arcade: the department store. Look first at how clear the glass is, how far the city shows through the fog,
+  the spray of the leaks, the soot stains, and the frame rate with about 1,700 more parts.
+- Still plain: walls, floors, pillars, and the monument. Nothing is a mesh yet.
+- 148 x 224 studs inside. Three lanes: arcade, flooded atrium with two balconies, and flooded pump rooms. The map is the same turned half a
+  circle, so each team has the arcade on its right and the pumps on its left.
+- `tools/map/arena.luau` is the data, with `build`, `check`, and `measure` beside it. Walking to the middle takes about 9 seconds from
+  each spawn, no spawn can be seen from outside, and the longest view is 158 studs.
+- **Teams** Brass and Tide are in the project file. `TeamSystem` puts each new player on the smaller team and draws an outline
+  around teammates. Roblox picks the spawn from the `TeamColor` on each `SpawnLocation`.
+- **Friendly fire** is off through `Utilities/isTeammate`, in `ShotCheck.checkHit`, grenades, Shock's spread through water, and
+  Incinerate's floor fire. The floor fire now lights opposing players too. Shock still hurts its own caster in water, as before.
+
+## Still missing
 
 | Missing | What there is now |
 |---|---|
-| Teams | None. No code mentions teams |
-| Team spawns | One `SpawnLocation`, at the near end of the hall. `SpawnServerService` calls `LoadCharacterAsync` and adds 3 seconds of protection, which ends at the first shot |
-| Friendly-fire rule | `Utilities/ShotCheck.checkHit` accepts **any** humanoid but the shooter, so guns, Shock, and Incinerate already hurt every player. Grenades, Shock's spread through water, and burns deal damage in their own code, so check those too |
 | Rounds, score, a win | None |
+| The hurt mark for hits by players | Only computer enemies fire `PlayerHurt`, so a player isn't shown where a shot came from |
 | Other players' bullets | Only the shooter sees a bullet fly |
-| Any test with two players | Everything so far was tested by one player in Studio |
+| A test with two real players | Three clients didn't open on this PC (8 GB of memory). The outline and friendly fire need one |
+| 12 players in a server | Set the place's server size in the Creator Dashboard |
 
-A map alone won't make 6v6 playable. Say so early, and agree on what is part of this job.
-
-## The current map
-
-- One hall, about 24 studs wide and 70 long, floor top at y = 1, with a flooded pit across it at z = -40. It is far too
-  small for 12 players.
-- **It is built by script, not by hand.** `tools/map/hall.luau` lists every piece as data, `tools/map/build.luau` turns
-  them into `places/main/src/Workspace/Map.rbxm`, and `tools/map/check.luau` fails on z-fighting. From the repo root:
-  `lune run tools/map/build`, then `lune run tools/map/check`. The next build overwrites edits made to the `.rbxm`.
-- `check.luau` reads the hall and has the hall's water written into it. Extend both to the new map.
-- Systems find things in the map by tag. A new map needs them too:
+## The map's tags
 
 | Tag | On | Does |
 |---|---|---|
-| `EnemySpawn` | Part, optional `Patrol` number | Keeps one enemy alive there. Enemies see 26 studs, so keep them farther than that from player spawns |
+| `EnemySpawn` | Part, optional `Patrol` number | Keeps one enemy alive there. The 6v6 map has none |
 | `SmallFire` | Part, optional `Scale` and `Front` numbers | Draws a fire |
 | `WaterVolume` | Part the size of the water | Filled with terrain water when the game starts. Shock spreads in it, and it puts out burns |
 | `AmbienceZone` | Part with an `Ambience` text | Changes the background sound and echo |
 | `Drip` | Part under a leak | Dripping water |
+| `LeakJet` | Part facing the way the water goes | Water that sprays without stopping |
 | `MenuFocus` | Part | Where the map loads first, behind the menu |
 | `FullGraphicsOnly`, `FullGraphicsShadows` | Lights, particles | Off on the phone preset, or without shadows there |
 
 - Everything must sit in `workspace.Map`. The server's line-of-sight check only counts `workspace.Map` and terrain as
   walls, so anything outside it can be shot through.
-
-## Numbers that decide the layout
-
-- Walking is 16 studs a second. Shock reaches 60 studs and Incinerate 40. `GunCatalog.luau` has each gun's range.
-- `docs/agents/maps.md` has door, corridor, cover, and stair sizes. A corridor or room for a fight is at least 20 wide
-  and 14 high. Points of interest sit 80 to 160 studs apart.
-- Not tested, but a sensible start: three lanes with links between them, two ways out of each spawn room, no line of
-  sight into a spawn, and the same walking time from both spawns to the middle.
 
 ## Read before building
 
@@ -77,7 +73,7 @@ Building the layout from plain boxes and walking it comes first. Decorate after 
 - **The room can be dark for the first several seconds after joining.** Lamps appear late at low graphics quality.
   `_LightingWarmupClientSetup.luau` raises `Ambient` until then. It was still dark in 1 of 5 test runs on 2026-12-29.
   A bigger map has more lamps, so expect it to get worse. This is next to fix.
-- Lamps cost the most on phones. The hall's shadow lights are already limited there.
+- Lamps cost the most on phones. The new map has 46 with no shadows, and hasn't been tried on a phone.
 - Not tested: phone, gamepad, water putting out a burn, and an enemy walking into a floor fire.
 - Oil that catches fire isn't built. There is one spec, from the template.
 

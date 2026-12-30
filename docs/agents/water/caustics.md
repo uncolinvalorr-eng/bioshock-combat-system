@@ -29,7 +29,7 @@ only the section marked tested has been tried in Studio.
 
 **The glow, which works:** one `SpotLight` in an invisible part 0.5 studs above the pit floor, `Face` Top, `Brightness` 3, `Range` 26, `Angle` 130, `Color`
 110, 210, 200, `Shadows` off. It lights the walls and ceiling teal and makes the water look lit from inside. In the screenshot, no light leaked
-onto the floor beside the pool. The code is `buildPoolLight` in `tools/map/build.luau`.
+onto the floor beside the pool. It was in the old hall, which the 6v6 map replaced.
 
 **The moving shapes, which failed:** 121 plates, each 0.62 x 0.05 x 0.62 studs and about 0.72 apart, at height -1.6. A `SpotLight` below them at -3.7
 faced up, with `Brightness` 6, `Range` 40, `Angle` 120, and `Shadows` on. The ceiling at height 17 showed an even glow and no pattern. Don't

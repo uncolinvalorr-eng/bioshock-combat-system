@@ -7,12 +7,11 @@ const GunClientService = require("../SystemPackage/GunClientService")
 
 local Module = {}
 
--- Roblox's own sounds stand in until the real recordings are chosen.
-local function newSound(id: string, volume: number, speed: number): Sound
+-- The recordings and their sources are in art/sounds.
+local function newSound(id: string, volume: number): Sound
 	const sound = Instance.new("Sound")
 	sound.SoundId = id
 	sound.Volume = volume
-	sound.PlaybackSpeed = speed
 	sound.SoundGroup = SoundService.Effects
 	return sound
 end
@@ -22,9 +21,9 @@ function Module:Init()
 		Guns = GunCatalog.Guns,
 		First = GunCatalog.First,
 		Sounds = {
-			Shot = newSound("rbxasset://sounds/impact_explosion_03.mp3", 0.25, 2.6),
-			Blast = newSound("rbxasset://sounds/impact_explosion_03.mp3", 0.8, 0.9),
-			Click = newSound("rbxasset://sounds/action_footsteps_plastic.mp3", 0.5, 1.8),
+			Blast = newSound("rbxassetid://115401790781329", 0.8),
+			Click = newSound("rbxassetid://106924171770950", 0.2),
+			Strike = newSound("rbxassetid://123680214028968", 0.3),
 		},
 	})
 end

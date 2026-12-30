@@ -37,14 +37,22 @@ local function getPulse(): number
 	return 0.15 + 0.85 * up * (1 - down)
 end
 
-local function playSound(position: Vector3, volume: number, speed: number)
+-- Keeps one copy in the place, so the first cast isn't late.
+local function loadSound(soundId: string)
+	const sound = Instance.new("Sound")
+	sound.Name = "LoadedCast"
+	sound.SoundId = soundId
+	sound.Parent = SoundService
+end
+
+local function playSound(soundId: string, position: Vector3, volume: number)
 	const point = Instance.new("Attachment")
 	point.Parent = workspace.Terrain
 	point.WorldPosition = position
 	const sound = Instance.new("Sound")
-	sound.SoundId = "rbxasset://sounds/impact_explosion_03.mp3"
+	sound.SoundId = soundId
 	sound.Volume = volume
-	sound.PlaybackSpeed = speed
+	sound.PlaybackSpeed = 0.95 + math.random() * 0.1
 	sound.SoundGroup = SoundService.Effects
 	sound.RollOffMaxDistance = 100
 	sound.Parent = point
@@ -55,5 +63,6 @@ end
 return {
 	getHandPosition = getHandPosition,
 	getPulse = getPulse,
+	loadSound = loadSound,
 	playSound = playSound,
 }

@@ -2,6 +2,7 @@
 
 const CollectionService = game:GetService("CollectionService")
 const Debris = game:GetService("Debris")
+const Players = game:GetService("Players")
 
 const GunNetwork =
 	require("@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunNetwork")
@@ -10,6 +11,7 @@ const PowerServerService = require("../SystemPackage/PowerServerService")
 const PowerTypes = require("../SystemPackage/PowerTypes")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
 const isInWater = require("@game/ServerScriptService/Modules/Utilities/isInWater")
+const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
 -- 5 a second for 4 seconds.
 const BURN_TIME = 4
@@ -53,7 +55,8 @@ end
 
 -- Sets someone on fire. More fire makes it last longer, never burn faster.
 local function ignite(humanoid: Humanoid, root: BasePart)
-	if isInWater(root) then
+	const isShielded = root.Parent and root.Parent:FindFirstChildOfClass("ForceField")
+	if isShielded or isInWater(root) then
 		return
 	end
 	const isBurning = burnEnds[root] ~= nil
@@ -63,8 +66,20 @@ local function ignite(humanoid: Humanoid, root: BasePart)
 	end
 end
 
+-- Everyone a fire on the floor can light: the other team, and computer enemies.
+local function getTargets(caster: Player, team: Team?): { Instance }
+	const targets: { Instance } = CollectionService:GetTagged("Enemy")
+	for _, player in Players:GetPlayers() do
+		const character = player.Character
+		if character and player ~= caster and not isTeammate(team, character) then
+			table.insert(targets, character)
+		end
+	end
+	return targets
+end
+
 -- Leaves a fire on the floor that lights every enemy who walks into it.
-local function burnGroundAsync(point: Vector3)
+local function burnGroundAsync(caster: Player, point: Vector3)
 	const fire = Instance.new("Part")
 	fire.Name = "GroundFire"
 	fire.Anchored = true
@@ -79,9 +94,10 @@ local function burnGroundAsync(point: Vector3)
 	fire:AddTag(FIRE_TAG)
 	fire.Parent = workspace
 
+	const team = caster.Team
 	const endsAt = os.clock() + GROUND_TIME
 	while os.clock() < endsAt do
-		for _, enemy in CollectionService:GetTagged("Enemy") do
+		for _, enemy in getTargets(caster, team) do
 			const humanoid = enemy:FindFirstChildOfClass("Humanoid")
 			const root = humanoid and humanoid.RootPart
 			if humanoid and root and humanoid.Health > 0 then
@@ -127,7 +143,7 @@ local function cast(
 		return { To = from + aim * range, Spread = {} }
 	end
 	if result.Normal.Y > FLOOR_NORMAL and result.Material ~= Enum.Material.Water then
-		task.spawn(burnGroundAsync, result.Position)
+		task.spawn(burnGroundAsync, player, result.Position)
 	end
 	return { To = result.Position, Spread = {} }
 end

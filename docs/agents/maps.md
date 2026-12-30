@@ -14,6 +14,21 @@ Read only the ones the task needs.
 
 | File | Read it when |
 |---|---|
+| `maps/planning.md` | Starting a new map, or deciding what it is, before drawing it |
+| `maps/real-places.md` | Looking for layouts or references in real cities and buildings |
+| `maps/top-down-drawing.md` | Sketching a layout, or turning someone's drawing into a map |
+| `maps/team-layout.md` | Planning or changing the routes of a map two teams fight on |
+| `maps/combat-areas.md` | Deciding what kind of fight each room holds, on a team map or against enemies |
+| `maps/choke-points.md` | Placing or changing the spots where two teams meet |
+| `maps/guiding-players.md` | Placing spawns, lights, or side ways, or when players get lost |
+| `maps/pacing.md` | Deciding what each room is for, adding a hazard, or when a map feels the same all over |
+| `maps/lobby.md` | Building a lobby or hub, a simple open-air map, or a fake doorway at a map's edge |
+| `maps/blockout.md` | Building or changing the plain-box version of a map |
+| `maps/finishing-order.md` | Deciding what to work on next between a plain-box map and a release |
+| `maps/boxes-to-art.md` | Replacing a tested box map with real walls, floors, and doors |
+| `maps/color.md` | Choosing colors for walls, floors, lamps, signs, or a team's area |
+| `maps/tension.md` | Making a place eerie or scary, or changing the mood between rooms |
+| `maps/story.md` | Giving a map a history, planning a story level, or teaching a new player through a level |
 | `maps/set-dressing.md` | Filling a finished room with stains, props, and debris so it tells a story |
 
 ## Order of work
@@ -94,6 +109,8 @@ at each step, then close the gaps with a resize-align plugin. Cover both sides w
   face: make one slightly thinner, or end it where the other begins. Raise carpets and paths clearly
   above the floor, and give each layer its own height: 0.05 studs apart is enough (ours).
   For a map built from code, the playtest's `tools/map/check.luau` finds same-plane faces at any angle, closer than 0.015 studs.
+- **Keep pools players fight in 1.5 studs deep.** At 4 studs they swim, and stay stuck on the way out until they jump (tested, 2026-12-29).
+- `tools/map/measure.luau` prints walking times and the longest view, and fails when a spawn can be seen from outside.
 - Reuse the same meshes instead of making near-duplicates. Trees built from many parts add up, so make
   one mesh for a tree that is copied often.
 - For a lamp, use a Neon part plus a `PointLight` with a short range. No script is needed. `lighting/indoors.md` has exact

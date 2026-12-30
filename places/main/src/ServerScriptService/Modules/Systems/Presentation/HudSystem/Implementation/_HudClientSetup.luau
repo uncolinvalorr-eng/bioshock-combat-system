@@ -41,9 +41,8 @@ end
 
 function Module:Start()
 	const thud = Instance.new("Sound")
-	thud.SoundId = "rbxasset://sounds/action_jump_land.mp3"
-	thud.Volume = 0.8
-	thud.PlaybackSpeed = 0.7
+	thud.SoundId = "rbxassetid://104178530274531"
+	thud.Volume = 0.25
 	thud.SoundGroup = SoundService.Effects
 	thud.Parent = SoundService
 
