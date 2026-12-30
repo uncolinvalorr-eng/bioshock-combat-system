@@ -8,6 +8,8 @@ const remotes = ReplicatedStorage.Remotes
 return {
 	-- The attribute on a Player that holds the number of the weapon in hand.
 	EquippedAttribute = "EquippedGun",
+	-- The attribute on a Player that holds the server time their reload ends.
+	ReloadAttribute = "ReloadEndsAt",
 	Shoot = remotes.GunShoot :: RemoteEvent,
 	-- Tells everyone else about a shot. One that gets lost is only not seen.
 	Shown = remotes.GunShown :: UnreliableRemoteEvent,

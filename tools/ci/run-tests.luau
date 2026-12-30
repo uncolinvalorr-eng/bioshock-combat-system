@@ -67,12 +67,23 @@ end
 
 -- Saves one place's test build as an unpublished version and runs its specs.
 local function testPlace(universeId: string, place: Places.Place, source: string): Outcome
-	local game = roblox.deserializePlace(fs.readFile(place.BuildPath))
+	local build = fs.readFile(place.BuildPath)
+	local game = roblox.deserializePlace(build)
 	local disabled = PrepareTestPlace.prepare(game)
 	-- Each task is pinned to its own saved version, so two pull requests never run each other's code.
 	local version =
 		OpenCloud.uploadPlace(universeId, place.PlaceId, roblox.serializePlace(game), false)
 	print(`{place.Name}: disabled {disabled} server scripts, saved as version {version}`)
+
+	-- Studio opens the newest version. Without this one, whoever opens the CI place
+	-- gets the test copy, where nobody spawns.
+	local isRestored, problem =
+		pcall(OpenCloud.uploadPlace, universeId, place.PlaceId, build, false)
+	if isRestored then
+		print(`{place.Name}: saved a playable copy as version {problem}`)
+	else
+		print(`{place.Name}: couldn't save a playable copy: {problem}`)
+	end
 
 	local finished, reason
 	for attempt = 1, MAX_TASK_ATTEMPTS do

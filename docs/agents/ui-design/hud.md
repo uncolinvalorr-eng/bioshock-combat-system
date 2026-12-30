@@ -412,6 +412,8 @@ In `MatchSystem`'s `MatchClientService`. Tested in the device simulator on 2026-
 | Score strip | Top middle, 8 down, beside Roblox's own buttons (`DeviceSafeInsets`) | 328 x 36. The player's own team is on the left with a cream outline |
 | Kill feed, PC | Top middle, 24 below the top bar | Up to 4 lines, 18 px, with the weapon |
 | Kill feed, phone | Right of RUN | 2 lines, 16 px, 230 wide, "killed" in place of the weapon |
+| Death, PC | Middle, 320 wide | Heading and lines 18 px, killer 28 px on their team color, then weapon and seconds left |
+| Death, phone | Middle, 8 above the bottom edge | The same. Any higher and it covers the feed |
 | Result | Middle, 680 wide at most | 6 rows a team. The strip and feed hide behind it |
 
 - Four lines with weapon names ran into the crosshair on a phone. Keep the feed left of the middle and above it.

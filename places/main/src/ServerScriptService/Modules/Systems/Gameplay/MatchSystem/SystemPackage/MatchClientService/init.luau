@@ -6,6 +6,7 @@ const Teams = game:GetService("Teams")
 const Vide = require("@game/ReplicatedStorage/Packages/Vide")
 
 const MatchNetwork = require("./MatchNetwork")
+const deathScreen = require("@self/_DeathScreen")
 const killFeed = require("@self/_KillFeed")
 const resultPanel = require("@self/_ResultPanel")
 const scoreStrip = require("@self/_ScoreStrip")
@@ -25,6 +26,10 @@ const timeLeft = source(0)
 const title = source("")
 const results = source({} :: { resultPanel.TeamResult })
 const lines = source({} :: { Line })
+const isDead = source(false)
+const death = source({ Killer = nil, Cause = "" } :: deathScreen.Death)
+const respawnLeft = source(0)
+local respawnAt = 0
 
 local Module = {}
 
@@ -53,10 +58,31 @@ local function writeName(player: Player): string
 	return `<font color="#{player.TeamColor.Color:ToHex()}"><b>{safe}</b></font>`
 end
 
+local function updateRespawnLeft()
+	respawnLeft(math.max(0, math.ceil(respawnAt - os.clock())))
+end
+
+local function showDeath(killer: Player?, cause: string)
+	respawnAt = os.clock() + Players.RespawnTime
+	Vide.batch(function()
+		death({
+			Killer = if killer
+				then { Name = killer.DisplayName, Color = killer.TeamColor.Color }
+				else nil,
+			Cause = cause,
+		})
+		updateRespawnLeft()
+		isDead(true)
+	end)
+end
+
 local function onKill(victim: Player?, killer: Player?, cause: string)
 	-- Either may have left before the message arrived.
 	if not victim then
 		return
+	end
+	if victim == Players.LocalPlayer then
+		showDeath(killer, cause)
 	end
 	if killer then
 		const from, to = writeName(killer), writeName(victim)
@@ -121,6 +147,7 @@ local function refresh()
 		addLine(text, text)
 	end
 	Vide.batch(function()
+		updateRespawnLeft()
 		timeLeft(math.max(0, math.ceil(endsAt - workspace:GetServerTimeNow())))
 		results(readResults())
 		title(readTitle())
@@ -155,6 +182,15 @@ local function mountAsync()
 			Teams = results,
 		})
 	end, playerGui)
+	Vide.mount(function()
+		return deathScreen({
+			IsShown = function()
+				return isDead() and isInRound()
+			end,
+			Death = death,
+			TimeLeft = respawnLeft,
+		})
+	end, playerGui)
 	while true do
 		refresh()
 		task.wait(REFRESH)
@@ -167,6 +203,7 @@ function Module:Start()
 	-- Nothing shows behind the menu.
 	player.CharacterAdded:Connect(function()
 		isPlaying(true)
+		isDead(false)
 	end)
 	isPlaying(player.Character ~= nil)
 	task.spawn(mountAsync)
