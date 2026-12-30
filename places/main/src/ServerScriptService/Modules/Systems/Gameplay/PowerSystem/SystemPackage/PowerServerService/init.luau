@@ -6,6 +6,7 @@ const PowerNetwork = require("./PowerNetwork")
 const PowerTypes = require("./PowerTypes")
 const CasterRecord = require("@self/_CasterRecord")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
+const Stun = require("@game/ServerScriptService/Modules/Utilities/Stun")
 
 -- Energy a second. Slow, so a power is a choice and not a second gun.
 const REFILL = 4
@@ -51,6 +52,7 @@ local function onCast(
 		or not character
 		or not humanoid
 		or humanoid.Health <= 0
+		or Stun.isStunned(character)
 		or not CasterRecord.tryCast(record, name :: string, power.Stats, os.clock())
 	then
 		return

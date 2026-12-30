@@ -108,13 +108,16 @@ local function hurtMark()
 		create("Frame")({
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			Position = UDim2.fromScale(0.5, 0.5),
-			Size = UDim2.fromOffset(420, 420),
+			-- A share of the height, or the mark is off the screen on a phone.
+			Size = UDim2.fromScale(0.6, 0.6),
+			SizeConstraint = Enum.SizeConstraint.RelativeYY,
 			BackgroundTransparency = 1,
 			Rotation = hurtAngle,
+			create("UISizeConstraint")({ MaxSize = Vector2.new(420, 420) }),
 			create("Frame")({
 				AnchorPoint = Vector2.new(0.5, 0),
 				Position = UDim2.fromScale(0.5, 0),
-				Size = UDim2.fromOffset(150, 12),
+				Size = UDim2.new(0.36, 0, 0, 12),
 				BackgroundColor3 = RED,
 				BackgroundTransparency = hurtAlpha,
 				create("UICorner")({ CornerRadius = UDim.new(1, 0) }),

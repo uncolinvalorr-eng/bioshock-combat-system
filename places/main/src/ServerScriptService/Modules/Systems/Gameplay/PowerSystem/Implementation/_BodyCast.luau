@@ -4,6 +4,10 @@
 
 const RunService = game:GetService("RunService")
 
+const GunClientService = require(
+	"@game/ServerScriptService/Modules/Systems/Gameplay/GunSystem/SystemPackage/GunClientService"
+)
+
 const IN_TIME = 0.07
 const HOLD_UNTIL = 0.45
 const OUT_TIME = 0.2
@@ -31,6 +35,7 @@ local function turnJoints(character: Model, weight: number)
 end
 
 return function(character: Model)
+	GunClientService:ReleaseLeftArm(character, HOLD_UNTIL + OUT_TIME)
 	const isPlaying = startTimes[character] ~= nil
 	startTimes[character] = os.clock()
 	if isPlaying then

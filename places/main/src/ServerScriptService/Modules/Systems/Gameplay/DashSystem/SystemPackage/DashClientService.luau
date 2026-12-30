@@ -29,6 +29,7 @@ local sound: Sound? = nil
 local trySpend: (() -> boolean)? = nil
 local startedAt = -math.huge
 local side = 0
+const blockers: { () -> boolean } = {}
 
 --[[
 	Sets what a dash costs. The function takes the cost and returns whether the
@@ -36,6 +37,11 @@ local side = 0
 ]]
 function Module:SetCost(newTrySpend: () -> boolean)
 	trySpend = newTrySpend
+end
+
+-- Dashing is refused while any registered function returns true.
+function Module:AddBlocker(isBlocked: () -> boolean)
+	table.insert(blockers, isBlocked)
 end
 
 function Module:SetSound(newSound: Sound)
@@ -71,6 +77,11 @@ function Module:Dash()
 	const isOnGround = humanoid.FloorMaterial ~= Enum.Material.Air
 	if now < startedAt + COOLDOWN or humanoid.Health <= 0 or not isOnGround then
 		return
+	end
+	for _, isBlocked in blockers do
+		if isBlocked() then
+			return
+		end
 	end
 	if trySpend and not trySpend() then
 		return

@@ -3,6 +3,7 @@
 const CollectionService = game:GetService("CollectionService")
 const Players = game:GetService("Players")
 
+const Damage = require("@game/ServerScriptService/Modules/Utilities/Damage")
 const EnemyServerService = require(
 	"@game/ServerScriptService/Modules/Systems/Gameplay/EnemySystem/SystemPackage/EnemyServerService"
 )
@@ -12,11 +13,15 @@ const PowerCatalog = require("./PowerCatalog")
 const PowerServerService = require("../SystemPackage/PowerServerService")
 const PowerTypes = require("../SystemPackage/PowerTypes")
 const ShotCheck = require("@game/ServerScriptService/Modules/Utilities/ShotCheck")
+const Stun = require("@game/ServerScriptService/Modules/Utilities/Stun")
 const isInWater = require("@game/ServerScriptService/Modules/Utilities/isInWater")
 const isTeammate = require("@game/ServerScriptService/Modules/Utilities/isTeammate")
 
+const CAUSE = "SHOCK"
 const DAMAGE = 10
 const STUN_TIME = 2
+-- Players lose control only briefly: long enough to be hit with the wrench once.
+const PLAYER_STUN_TIME = 0.8
 -- Everyone standing in the same water this close is hit too, the caster included
 -- and their teammates not.
 const WATER_REACH = 20
@@ -24,6 +29,19 @@ const WATER_DAMAGE = 20
 const CASTER_WATER_DAMAGE = 10
 
 local Module = {}
+
+-- Hurts someone and stuns them. Casters are never stunned by their own shock.
+local function shock(caster: Player, humanoid: Humanoid, damage: number)
+	const model = humanoid.Parent :: Model
+	if not Damage.deal(humanoid, damage, caster, CAUSE) or model == caster.Character then
+		return
+	end
+	if Players:GetPlayerFromCharacter(model) then
+		Stun.apply(model, PLAYER_STUN_TIME)
+	else
+		EnemyServerService:Stun(model, STUN_TIME)
+	end
+end
 
 -- Hurts everyone in the water near a point. Returns where they are.
 local function shockWater(player: Player, point: Vector3, already: Humanoid?): { Vector3 }
@@ -49,8 +67,8 @@ local function shockWater(player: Player, point: Vector3, already: Humanoid?): {
 		then
 			continue
 		end
-		humanoid:TakeDamage(if isCaster then CASTER_WATER_DAMAGE else WATER_DAMAGE)
-		EnemyServerService:Stun(model :: Model, STUN_TIME)
+		const damage = if isCaster then CASTER_WATER_DAMAGE else WATER_DAMAGE
+		shock(player, humanoid, damage)
 		table.insert(reached, root.Position)
 	end
 	return reached
@@ -68,8 +86,7 @@ local function cast(
 	const targetRoot = target and target.RootPart
 	if target and targetRoot then
 		const isWet = isInWater(targetRoot)
-		target:TakeDamage(if isWet then WATER_DAMAGE else DAMAGE)
-		EnemyServerService:Stun(target.Parent :: Model, STUN_TIME)
+		shock(player, target, if isWet then WATER_DAMAGE else DAMAGE)
 		GunNetwork.HitConfirmed:FireClient(player, false)
 		return {
 			To = targetRoot.Position,

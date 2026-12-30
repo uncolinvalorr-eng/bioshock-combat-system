@@ -39,6 +39,8 @@ export type GunStats = {
 	Range: number,
 	Damage: number,
 	HeadDamage: number,
+	-- Multiplies the damage to a stunned player.
+	StunnedBonus: number,
 	-- Degrees the view tilts per shot.
 	RecoilUp: number,
 	RecoilSide: number,

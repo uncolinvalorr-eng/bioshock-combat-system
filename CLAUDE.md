@@ -93,6 +93,9 @@ the staging experience**, and publishing a GitHub release publishes them to prod
   Don't edit that file in Studio.
 - Teams are in the project file, with the same colors as `TEAM_COLORS` in `tools/map/build.luau`. Anything that hurts a player checks
   `Utilities/isTeammate` first.
+- Hurt people only with `Damage.deal` in `Utilities/Damage`, never `TakeDamage`. It credits the kill, stops damage between rounds,
+  and shows the victim the hurt mark. A short player stun is `Stun.apply` in `Utilities/Stun`.
+- `MatchSystem` runs the rounds. The goal, length, and break are in `_MatchSetup`; the state is in attributes on `ReplicatedStorage.Match` and on each team.
 - The map marks things by tag: `EnemySpawn`, `WaterVolume` (filled with terrain water when the game starts), `AmbienceZone`, `Drip`,
   `LeakJet`, and `MenuFocus`. Remotes and sound groups are in the project file.
 - `Workspace` sets `$ignoreUnknownInstances`, so Rojo syncs `src/Workspace` but leaves anything

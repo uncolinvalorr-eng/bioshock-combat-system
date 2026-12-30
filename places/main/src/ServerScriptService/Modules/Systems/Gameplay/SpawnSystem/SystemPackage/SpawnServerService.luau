@@ -13,6 +13,8 @@ local Module = {}
 
 local focusTag: string? = nil
 local hasPlayed: { [Player]: true } = {}
+-- Goes up with every spawn, so a death timer can tell that a newer spawn beat it.
+const spawnCounts: { [Player]: number? } = {}
 
 --[[
 	Names the tag of a part to load the map around while a player is still in the
@@ -23,7 +25,12 @@ function Module:SetMenuFocusTag(tag: string)
 end
 
 local function spawnAsync(player: Player)
+	const count = (spawnCounts[player] or 0) + 1
+	spawnCounts[player] = count
 	player:LoadCharacterAsync()
+	if spawnCounts[player] ~= count then
+		return
+	end
 	player.ReplicationFocus = nil
 	const character = player.Character
 	const humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -37,10 +44,19 @@ local function spawnAsync(player: Player)
 	Debris:AddItem(shield, SHIELD_TIME)
 	humanoid.Died:Once(function()
 		task.wait(Players.RespawnTime)
-		if player.Parent then
+		if player.Parent and spawnCounts[player] == count then
 			spawnAsync(player)
 		end
 	end)
+end
+
+--[[
+	Puts everyone who has left the menu back at their spawn with a new character.
+]]
+function Module:RespawnAll()
+	for player in hasPlayed do
+		task.spawn(spawnAsync, player)
+	end
 end
 
 local function onPlayerAdded(player: Player)
@@ -61,6 +77,7 @@ function Module:Start()
 	end)
 	Players.PlayerRemoving:Connect(function(player: Player)
 		hasPlayed[player] = nil
+		spawnCounts[player] = nil
 	end)
 	Players.PlayerAdded:Connect(onPlayerAdded)
 	for _, player in Players:GetPlayers() do

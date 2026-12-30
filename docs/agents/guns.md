@@ -22,6 +22,7 @@ Read only the ones the task needs.
 | `guns/server-checks.md` | Writing the remote or the check for a shot |
 | `guns/ammo-and-reloading.md` | Changing magazines, reserves, or reload timing |
 | `guns/several-weapons.md` | Adding a weapon, or changing how weapons swap |
+| `guns/seen-by-others.md` | Changing what other players see and hear: the held weapon, flash, bullets, and sound |
 | `ui-design/touch-buttons.md` | Letting phone players fire, aim, and reload |
 
 ## How an instant shot works
