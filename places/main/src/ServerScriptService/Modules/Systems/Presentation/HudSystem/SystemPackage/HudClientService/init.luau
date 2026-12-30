@@ -192,6 +192,7 @@ local function mountAsync(props: HudConfig)
 			WeaponName = props.WeaponName,
 			UsesAmmo = props.UsesAmmo,
 			IsTouch = Screen.isTouch,
+			IsPhone = Screen.isPhone,
 			Scale = Screen.uiScale,
 		})
 		Vide.effect(function()

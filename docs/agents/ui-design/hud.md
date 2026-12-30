@@ -67,6 +67,7 @@ stamina light blue. It tests by setting `Health` to 35 and looking for a bar abo
 | Damage trail | Pale strip, `spring(fill, 0.6, 1)` |
 | PC and console | Health bottom left, ammo bottom right |
 | Touch | Both at the top, because the thumbstick and jump button use the bottom corners |
+| Phone (short side under 600) | Bars 200 wide, 24, 20 and 6 tall. Ammo 28 px, 4 from the top, so it ends above the SWAP button |
 
 - Colors and the font are placeholders until Style is chosen. The Power bar assumes the game has powers that use one shared
   amount, which isn't decided. Remove it if not.

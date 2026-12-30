@@ -16,17 +16,27 @@ const PANEL = Color3.fromRGB(16, 20, 22)
 const DECO = Font.new("rbxasset://fonts/families/JosefinSans.json", Enum.FontWeight.Bold)
 
 -- Roblox draws its jump button 70 wide on screens up to this short side, and
--- 120 wide, 56 pixels higher, on larger ones.
+-- 120 wide and further from the corner on larger ones.
 const SMALL_SHORT_SIDE = 500
-const LARGE_SCALE = 120 / 70
-const LARGE_LIFT = 56
+-- Growing the buttons as much as the jump button covered half of a small tablet.
+-- Under 1.34, Aim touches the jump button.
+const LARGE_SCALE = 1.4
+-- Keeps the group centered on the larger jump button.
+const LARGE_SHIFT = Vector2.new(26, 73)
+
+-- Thumb is the bottom right corner, around Roblox's jump button. The top corners
+-- hold what a player taps less often, so the thumb has room to aim.
+type Corner = "Thumb" | "TopLeft" | "TopRight"
 
 type ButtonProps = {
 	Name: string,
 	Text: string | () -> string,
-	Size: number,
-	-- From the bottom right corner, left and up.
+	Corner: Corner,
+	Size: Vector2,
+	-- From the corner toward the middle of the screen.
 	Center: Vector2,
+	-- Replaces Center where the health bars and ammo use their larger layout.
+	TabletCenter: Vector2?,
 	-- Lights the button while a toggle is on.
 	IsOn: (() -> boolean)?,
 	Pressed: () -> (),
@@ -56,8 +66,16 @@ local function touchButton(props: ButtonProps): Frame
 		Name = props.Name,
 		Active = false,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(1, -props.Center.X, 1, -props.Center.Y),
-		Size = UDim2.fromOffset(props.Size, props.Size),
+		Position = function()
+			const center = if Screen.isPhone()
+				then props.Center
+				else props.TabletCenter or props.Center
+			return UDim2.fromOffset(
+				if props.Corner == "TopLeft" then center.X else -center.X,
+				if props.Corner == "Thumb" then -center.Y else center.Y
+			)
+		end,
+		Size = UDim2.fromOffset(props.Size.X, props.Size.Y),
 		BackgroundColor3 = function()
 			return if isLit() then BRASS else PANEL
 		end,
@@ -88,7 +106,7 @@ local function touchButton(props: ButtonProps): Frame
 			Size = UDim2.fromScale(1, 1),
 			Text = props.Text,
 			FontFace = DECO,
-			TextSize = if props.Size > 70 then 20 else 15,
+			TextSize = if props.Size.Y > 70 then 20 else 13,
 			TextColor3 = function()
 				return if isLit() then PANEL else CREAM
 			end,
@@ -96,13 +114,33 @@ local function touchButton(props: ButtonProps): Frame
 	}) :: Frame
 end
 
+type GroupProps = {
+	Corner: Corner,
+	Position: UDim2 | () -> UDim2,
+	Scale: () -> number,
+}
+
+-- An empty frame in a corner, so its buttons scale away from that corner.
+local function buttonGroup(props: GroupProps): Frame
+	const children = {}
+	for _, button in buttons do
+		if button.Corner == props.Corner then
+			table.insert(children, touchButton(button))
+		end
+	end
+	return create("Frame")({
+		Name = props.Corner,
+		BackgroundTransparency = 1,
+		Position = props.Position,
+		Size = UDim2.new(),
+		create("UIScale")({ Scale = props.Scale }),
+		children,
+	}) :: Frame
+end
+
 local function touchControls()
 	local function isLarge(): boolean
 		return Screen.shortSide() > SMALL_SHORT_SIDE
-	end
-	const children = {}
-	for _, props in buttons do
-		table.insert(children, touchButton(props))
 	end
 
 	return create("ScreenGui")({
@@ -112,20 +150,27 @@ local function touchControls()
 			return isPlaying() and Screen.isTouch()
 		end,
 
-		create("Frame")({
-			Name = "Corner",
-			BackgroundTransparency = 1,
-			AnchorPoint = Vector2.new(1, 1),
+		buttonGroup({
+			Corner = "Thumb",
 			Position = function()
-				return UDim2.new(1, 0, 1, if isLarge() then -LARGE_LIFT else 0)
+				return if isLarge()
+					then UDim2.new(1, -LARGE_SHIFT.X, 1, -LARGE_SHIFT.Y)
+					else UDim2.fromScale(1, 1)
 			end,
-			Size = UDim2.fromOffset(280, 190),
-			create("UIScale")({
-				Scale = function()
-					return if isLarge() then LARGE_SCALE else 1
-				end,
-			}),
-			children,
+			Scale = function()
+				return if isLarge() then LARGE_SCALE else 1
+			end,
+		}),
+		-- These sit beside the health bars and ammo, so they grow with them.
+		buttonGroup({
+			Corner = "TopLeft",
+			Position = UDim2.new(),
+			Scale = Screen.uiScale,
+		}),
+		buttonGroup({
+			Corner = "TopRight",
+			Position = UDim2.fromScale(1, 0),
+			Scale = Screen.uiScale,
 		}),
 	})
 end

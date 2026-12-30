@@ -16,13 +16,15 @@ const TouchControlsClientService = require("../SystemPackage/TouchControlsClient
 
 local Module = {}
 
--- Positions are the button's center, measured from the bottom right corner.
--- Roblox's jump button fills 25 to 95 across and 20 to 90 up.
+-- Roblox's jump button fills 25 to 95 across and 20 to 90 up from the bottom
+-- right corner. The health bars end 224 from the left on a phone and 304 on a
+-- tablet.
 function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Fire",
 		Text = "FIRE",
-		Size = 84,
+		Corner = "Thumb",
+		Size = Vector2.new(84, 84),
 		Center = Vector2.new(152, 66),
 		Pressed = function()
 			GunClientService:SetFiring(true)
@@ -34,8 +36,9 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Aim",
 		Text = "AIM",
-		Size = 60,
-		Center = Vector2.new(60, 130),
+		Corner = "Thumb",
+		Size = Vector2.new(54, 54),
+		Center = Vector2.new(60, 128),
 		IsOn = GunClientService.IsAiming,
 		Pressed = function()
 			GunClientService:ToggleAim()
@@ -44,8 +47,10 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Reload",
 		Text = "RELOAD",
-		Size = 70,
-		Center = Vector2.new(134, 154),
+		Corner = "TopRight",
+		Size = Vector2.new(72, 44),
+		Center = Vector2.new(180, 26),
+		TabletCenter = Vector2.new(216, 44),
 		Pressed = function()
 			GunClientService:Reload()
 		end,
@@ -53,8 +58,10 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Swap",
 		Text = "SWAP",
-		Size = 60,
-		Center = Vector2.new(60, 204),
+		Corner = "TopRight",
+		Size = Vector2.new(56, 44),
+		Center = Vector2.new(252, 26),
+		TabletCenter = Vector2.new(288, 44),
 		Pressed = function()
 			GunClientService:Cycle(1)
 		end,
@@ -62,8 +69,10 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Run",
 		Text = "RUN",
-		Size = 60,
-		Center = Vector2.new(234, 54),
+		Corner = "TopLeft",
+		Size = Vector2.new(56, 44),
+		Center = Vector2.new(52, 90),
+		TabletCenter = Vector2.new(52, 126),
 		IsOn = SprintClientService.IsSprintOn,
 		Pressed = function()
 			SprintClientService:ToggleSprint()
@@ -72,8 +81,9 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Dash",
 		Text = "DASH",
-		Size = 60,
-		Center = Vector2.new(215, 130),
+		Corner = "Thumb",
+		Size = Vector2.new(54, 54),
+		Center = Vector2.new(198, 126),
 		Pressed = function()
 			DashClientService:Dash()
 		end,
@@ -81,17 +91,20 @@ function Module:Init()
 	TouchControlsClientService:AddButton({
 		Name = "Power",
 		Text = PowerClientService.ShortTitle,
-		Size = 60,
-		Center = Vector2.new(200, 204),
+		Corner = "Thumb",
+		Size = Vector2.new(60, 60),
+		Center = Vector2.new(128, 148),
 		Pressed = function()
 			PowerClientService:Cast()
 		end,
 	})
 	TouchControlsClientService:AddButton({
 		Name = "NextPower",
-		Text = "POWER",
-		Size = 60,
-		Center = Vector2.new(268, 182),
+		Text = "NEXT",
+		Corner = "TopLeft",
+		Size = Vector2.new(56, 44),
+		Center = Vector2.new(260, 26),
+		TabletCenter = Vector2.new(340, 60),
 		Pressed = function()
 			PowerClientService:Cycle(1)
 		end,

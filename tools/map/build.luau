@@ -19,6 +19,9 @@ local LAMP_COLOR = Color3.fromRGB(255, 244, 224)
 -- Terrain water slopes down at its edges. Reaching this far into the walls and
 -- floor around a pit hides the slope.
 local WATER_MARGIN = Vector3.new(8, 0, 8)
+-- City detail the Phone graphics setting leaves out. The towers, their windows, and
+-- the walkways stay, so the view keeps its shape.
+local CITY_DETAIL = { Kelp = true, Rock = true, TowerFin = true, WalkwayRib = true }
 -- The project file gives the teams the same colors.
 local TEAM_COLORS = {
 	Brass = roblox.BrickColor.new("Bright orange"),
@@ -93,6 +96,9 @@ local function buildPieces(pieces: { Arena.Piece }, parent: Instance)
 		end
 		if piece.Material == "Neon" or piece.Transparency then
 			part.CastShadow = false
+		end
+		if parent == city and CITY_DETAIL[piece.Name] then
+			part:AddTag("FullGraphicsOnly")
 		end
 		part.Parent = parent
 	end
@@ -184,6 +190,7 @@ local function buildStain(stain: Dressing.Stain)
 	decal.Texture = "rbxasset://textures/particles/smoke_main.dds"
 	decal.Color3 = toColor(stain.Color)
 	decal.Transparency = stain.Transparency
+	decal:AddTag("FullGraphicsOnly")
 	decal.Parent = part
 end
 

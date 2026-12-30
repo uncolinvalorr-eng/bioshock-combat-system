@@ -61,7 +61,7 @@ From our playtest in Studio's device simulator (2026-12-29). A real phone is unt
 
 - **A 360 px tall phone leaves only 280 px** inside `CoreUISafeInsets`. Panels 374 and 500 px tall were cut off.
 - **When the shorter side is under 600 px, change the layout instead of shrinking it:** hide the decoration above the title (our
-  sunburst), make rows 48 px tall, and make the main panel 178 px and the settings panel 270 px tall.
+  sunburst), make rows 44 px tall, and make the panels 360 px wide, the main one 160 px and the settings one 246 px tall.
 - **On a 1080p TV, set the root `UIScale` to 1.25.** Detect one with `GuiService.ViewportDisplaySize == Enum.DisplaySize.Large`.
 - **Check:** at 780 x 360, each panel's `AbsoluteSize.Y` must be 280 or less, and every row must show without scrolling.
 

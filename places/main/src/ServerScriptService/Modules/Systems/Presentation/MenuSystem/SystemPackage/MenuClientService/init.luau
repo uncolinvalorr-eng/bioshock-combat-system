@@ -82,7 +82,7 @@ local function row(props: RowProps): GuiButton
 		Name = props.Name,
 		LayoutOrder = props.Order,
 		Size = function()
-			return UDim2.new(1, 0, 0, if Screen.isPhone() then 48 else 60)
+			return UDim2.new(1, 0, 0, if Screen.isPhone() then 44 else 60)
 		end,
 		BackgroundColor3 = BRASS,
 		BackgroundTransparency = function()
@@ -109,7 +109,9 @@ local function row(props: RowProps): GuiButton
 			Size = UDim2.fromScale(1, 1),
 			Text = props.Text,
 			FontFace = DECO,
-			TextSize = 30,
+			TextSize = function()
+				return if Screen.isPhone() then 26 else 30
+			end,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextColor3 = function()
 				return if isSelected() then PANEL else CREAM
@@ -120,7 +122,9 @@ local function row(props: RowProps): GuiButton
 			Size = UDim2.fromScale(1, 1),
 			Text = props.Value,
 			FontFace = DECO,
-			TextSize = 26,
+			TextSize = function()
+				return if Screen.isPhone() then 22 else 26
+			end,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			TextColor3 = function()
 				return if isSelected() then PANEL else CREAM
@@ -196,7 +200,11 @@ local function panel(props: PanelProps)
 		end,
 		Interactable = isOpen,
 
-		create("UISizeConstraint")({ MinSize = Vector2.new(400, 0) }),
+		create("UISizeConstraint")({
+			MinSize = function()
+				return Vector2.new(if Screen.isPhone() then 360 else 400, 0)
+			end,
+		}),
 		create("UIStroke")({
 			Color = BRASS,
 			Thickness = 3,
@@ -217,22 +225,24 @@ local function panel(props: PanelProps)
 			Name = "Title",
 			BackgroundTransparency = 1,
 			Position = function()
-				return UDim2.fromOffset(0, if Screen.isPhone() then 6 else 158)
+				return UDim2.fromOffset(0, if Screen.isPhone() then 2 else 158)
 			end,
 			Size = UDim2.new(1, 0, 0, 50),
 			Text = props.Title,
 			FontFace = DECO,
-			TextSize = 40,
+			TextSize = function()
+				return if Screen.isPhone() then 32 else 40
+			end,
 			TextColor3 = CREAM,
 		}),
 		create("Frame")({
 			Name = "Rows",
 			BackgroundTransparency = 1,
 			Position = function()
-				return UDim2.fromOffset(24, if Screen.isPhone() then 60 else 220)
+				return UDim2.fromOffset(24, if Screen.isPhone() then 50 else 220)
 			end,
 			Size = function()
-				return UDim2.new(1, -48, 1, if Screen.isPhone() then -68 else -240)
+				return UDim2.new(1, -48, 1, if Screen.isPhone() then -58 else -240)
 			end,
 			create("UIListLayout")({ Padding = UDim.new(0, 6) }),
 			props.Children,
@@ -251,7 +261,7 @@ local function app()
 			Page = "Main",
 			Title = config.Title,
 			Height = 374,
-			PhoneHeight = 178,
+			PhoneHeight = 160,
 			Side = 0.27,
 			Children = {
 				row({ Name = "Play", Text = "Play", Order = 1, Activated = config.OnPlay }),
@@ -269,7 +279,7 @@ local function app()
 			Page = "Settings",
 			Title = "SETTINGS",
 			Height = 500,
-			PhoneHeight = 270,
+			PhoneHeight = 246,
 			Side = 0.27,
 			Children = {
 				row({
@@ -312,7 +322,9 @@ local function app()
 						return HELP[selected()] or ""
 					end,
 					FontFace = PLAIN,
-					TextSize = 18,
+					TextSize = function()
+						return if Screen.isPhone() then 16 else 18
+					end,
 					TextWrapped = true,
 					TextColor3 = CREAM,
 				}),
