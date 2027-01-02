@@ -6,6 +6,18 @@
       "$className": "ReplicatedStorage",
       "Packages": {
         "$path": "../../roblox_packages"
+      },
+      "Remotes": {
+        "$className": "Folder",
+        "Attack": {
+          "$className": "RemoteEvent"
+        },
+        "Hits": {
+          "$className": "RemoteEvent"
+        },
+        "Notice": {
+          "$className": "RemoteEvent"
+        }
       }
     },
     "ServerScriptService": {
@@ -14,6 +26,10 @@
     },
     "StarterPlayer": {
       "$className": "StarterPlayer",
+      "$properties": {
+        "CharacterUseJumpPower": true,
+        "CharacterJumpPower": 0
+      },
       "StarterPlayerScripts": {
         "$className": "StarterPlayerScripts",
         "$path": "src/StarterPlayer/StarterPlayerScripts"
