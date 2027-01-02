@@ -86,18 +86,8 @@ the staging experience**, and publishing a GitHub release publishes them to prod
   module. Check that `rojo serve` is still running after those changes, and restart it if not.
 - Write `IconTint` in a `.meta.json` with its type, `"IconTint": { "Color3": [1, 0, 0] }`. Every
   Rojo version accepts that form; 7.6.1 rejects the short one.
-- The 6v6 map is data in `tools/map/`: `arena.luau` is the layout, `dressing.luau` the damage, signs, and leaks, and `city.luau` the view outside.
-  Both halves come from the same lines. The person approved the routes, so scenery must not block players or bullets. After changing any, run
-  `lune run tools/map/check`, which fails on faces that would flicker, `lune run tools/map/measure`, which fails when a spawn can be
-  seen from outside or a place can't be reached, then `lune run tools/map/build`, which writes `places/main/src/Workspace/Map.rbxm`.
-  Don't edit that file in Studio.
-- Teams are in the project file, with the same colors as `TEAM_COLORS` in `tools/map/build.luau`. Anything that hurts a player checks
-  `Utilities/isTeammate` first.
-- Hurt people only with `Damage.deal` in `Utilities/Damage`, never `TakeDamage`. It credits the kill, stops damage between rounds,
-  and shows the victim the hurt mark. A short player stun is `Stun.apply` in `Utilities/Stun`.
-- `MatchSystem` runs the rounds. The goal, length, and break are in `_MatchSetup`; the state is in attributes on `ReplicatedStorage.Match` and on each team.
-- The map marks things by tag: `EnemySpawn`, `WaterVolume` (filled with terrain water when the game starts), `AmbienceZone`, `Drip`,
-  `LeakJet`, and `MenuFocus`. Remotes and sound groups are in the project file.
+- The repo was cleared for a new game on 2027-01-01. The old one, an underwater 6v6 shooter, is the Git tag `bioshock-final`. The guides
+  still name its files as examples (`art/`, `tools/map/`, and its systems). Read one with `git show bioshock-final:<path>`.
 - `Workspace` sets `$ignoreUnknownInstances`, so Rojo syncs `src/Workspace` but leaves anything
   else in the place's Workspace alone. Things built in Studio stay out of Git until they're saved
   as files.
