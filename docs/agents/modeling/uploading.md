@@ -33,6 +33,11 @@ or saving an uploaded one into the repo. The method and numbers are ours, used f
 5. Write each returned id to a file straight away (`art/weapons/uploaded.json`), so a crash never means uploading twice.
 6. **Never upload an empty mesh to test the call.** It works, and leaves a blank asset on the account.
 
+**Without a separate place file** (ours, 23 items on 2027-01-02): `art/creatures/pack.py` packs the data, Rojo builds it
+into an `.rbxm`, and the MCP's `import_rbxm` loads it into `ServerStorage` of the open place. Save each id as an attribute
+on its `StringValue` while uploading, and delete the folder afterwards. The MCP call times out after 30 seconds while the
+upload goes on: wait with `get_request_status`, never run it again.
+
 ## Building the part
 
 ```lua
@@ -55,6 +60,9 @@ surface.Parent = part
 
 Put points such as `Muzzle` and `RightHand` in the body part as `Attachment`s, at `point - mid`. Save the finished models
 over the system's `.rbxm` with the MCP's `export_rbxm`, then build with Rojo.
+
+**Set a model's `PrimaryPart` in code after cloning it.** Rojo's live sync left it empty on all five of our `.rbxm` models,
+though `rojo build` kept it. Joints kept their parts both ways.
 
 ## Checking it
 
